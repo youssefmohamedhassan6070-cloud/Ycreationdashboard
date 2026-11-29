@@ -18,7 +18,6 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
                         mono: ['JetBrains Mono', 'monospace'],
                     },
                     colors: {
@@ -108,233 +107,159 @@
     <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
     <!-- ===================================================================== -->
-    <!-- 1. AUTHENTICATION GATE (LOGIN & INITIAL ADMIN SETUP)                  -->
+    <!-- 1. AUTHENTICATION GATE (INITIAL ADMIN SETUP & TEAM LOGIN)             -->
     <!-- ===================================================================== -->
-    <section id="auth-gate" class="min-h-screen flex items-center justify-center p-4 sm:p-6 relative overflow-hidden">
-        <div class="absolute inset-0 bg-[linear-gradient(to_right,rgba(99,102,241,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(99,102,241,0.03)_1px,transparent_1px)] bg-[size:44px_44px] pointer-events-none"></div>
-
-        <div class="w-full max-w-md relative z-10">
-            <!-- Brand Header -->
-            <div class="text-center mb-7">
-                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-600 to-emerald-500 p-[1px] mx-auto mb-4 shadow-2xl shadow-indigo-500/25">
-                    <div class="w-full h-full bg-obsidian-950 rounded-2xl flex items-center justify-center">
-                        <span class="text-3xl font-extrabold bg-gradient-to-tr from-indigo-400 via-white to-emerald-400 bg-clip-text text-transparent">Y</span>
-                    </div>
+    <div id="auth-gate" class="min-h-screen flex items-center justify-center p-4 sm:p-6">
+        <div class="w-full max-w-md space-y-6">
+            <div class="text-center space-y-2">
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 mx-auto flex items-center justify-center text-white font-extrabold text-xl shadow-lg shadow-indigo-600/30">
+                    YC
                 </div>
-                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight dark:text-white text-slate-900">Y Creations</h1>
-                <p class="text-xs sm:text-sm dark:text-slate-400 text-slate-500 mt-1">Client Website Operations & Support Hub</p>
+                <h1 class="text-2xl sm:text-3xl font-extrabold dark:text-white text-slate-900 tracking-tight">Y Creations</h1>
+                <p class="text-xs sm:text-sm text-slate-400">Client Website Operations & Support Hub</p>
             </div>
 
-            <!-- Glass Login / First-Time Admin Setup Card -->
-            <div class="glass-panel rounded-3xl p-6 sm:p-8 shadow-2xl">
-                <div class="mb-6">
-                    <div class="flex items-center justify-between gap-2">
-                        <h2 id="auth-form-title" class="text-lg sm:text-xl font-bold dark:text-white text-slate-900">Sign In to Workspace</h2>
-                        <span id="auth-badge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">
-                            Team Access
-                        </span>
+            <div class="glass-panel rounded-3xl p-6 sm:p-8 shadow-2xl space-y-5">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <h2 id="auth-form-title" class="text-lg font-extrabold dark:text-white text-slate-900">Sign In to Workspace</h2>
+                        <p id="auth-form-subtitle" class="text-xs text-slate-400 mt-1">Sign in with your Admin or Support Staff credentials.</p>
                     </div>
-                    <p id="auth-form-subtitle" class="text-xs dark:text-slate-400 text-slate-500 mt-1.5 leading-relaxed">
-                        Sign in with your Admin or Support Staff credentials to manage client websites.
-                    </p>
+                    <span id="auth-badge" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">
+                        Team Access
+                    </span>
                 </div>
 
-                <!-- Live Firebase Connection Alert on Login Gate (Visible only if Firestore Rules block connection) -->
-                <div id="auth-firebase-alert" class="hidden mb-5 bg-rose-500/10 border border-rose-500/30 rounded-2xl p-4 space-y-2.5">
-                    <div class="flex items-start gap-2.5 text-xs text-rose-300">
+                <!-- Firebase Connection Diagnostics Alert -->
+                <div id="auth-firebase-alert" class="hidden rounded-2xl p-4 bg-rose-500/10 border border-rose-500/30 space-y-3">
+                    <div class="flex items-start gap-2.5">
                         <i data-lucide="wifi-off" class="w-4 h-4 text-rose-400 shrink-0 mt-0.5"></i>
                         <div>
-                            <p class="font-bold text-rose-400">Firebase Cloud Not Connected</p>
-                            <p id="auth-firebase-alert-text" class="mt-1 text-[11px] leading-relaxed text-rose-200/90"></p>
+                            <p class="text-xs font-bold text-rose-300">Firebase Cloud Not Connected</p>
+                            <p id="auth-firebase-alert-text" class="text-[11px] text-rose-200/80 mt-1 leading-relaxed"></p>
                         </div>
                     </div>
-                    <div class="flex flex-wrap items-center gap-2 pt-1">
-                        <button type="button" onclick="copyFirestoreRules()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold transition flex items-center gap-1.5">
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="copyFirestoreRules()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition flex items-center gap-1.5">
                             <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                            <span>Copy Firestore Rules</span>
+                            <span id="copy-rules-label">Copy Firestore Rules</span>
                         </button>
-                        <button type="button" onclick="forceFirebaseSync()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold transition flex items-center gap-1.5">
+                        <button type="button" onclick="forceFirebaseSync()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition flex items-center gap-1.5">
                             <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
                             <span>Retry Sync</span>
                         </button>
                     </div>
                 </div>
 
-                <!-- First-Time Root Admin Setup Form -->
+                <!-- Initial Admin Setup Form -->
                 <form id="setup-admin-form" onsubmit="handleInitialAdminSetup(event)" class="hidden space-y-4">
-                    <div class="bg-amber-500/10 border border-amber-500/25 rounded-2xl p-3.5 text-xs dark:text-amber-200 text-amber-800 leading-relaxed flex items-start gap-2.5">
-                        <i data-lucide="shield-alert" class="w-4 h-4 text-amber-500 shrink-0 mt-0.5"></i>
-                        <span>No <strong>Manager (Admin)</strong> account is configured yet. Create the main Admin account now to secure your team workspace.</span>
+                    <div class="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/25 text-amber-300 text-xs flex items-start gap-2.5">
+                        <i data-lucide="shield-alert" class="w-4 h-4 shrink-0 mt-0.5"></i>
+                        <span>No <strong>Manager (Admin)</strong> account exists yet. Create your master Admin account now to secure your workspace.</span>
                     </div>
-
                     <div>
                         <label class="block text-xs font-semibold dark:text-slate-300 text-slate-700 mb-1.5">Full Name *</label>
-                        <div class="relative">
-                            <i data-lucide="user-check" class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                            <input type="text" id="setup-name" required placeholder="Enter full name" class="w-full dark:bg-obsidian-950/90 bg-slate-50 border dark:border-slate-700/80 border-slate-300 focus:border-indigo-500 rounded-xl pl-10 pr-4 py-2.5 text-sm dark:text-white text-slate-900 outline-none transition">
-                        </div>
+                        <input type="text" id="setup-name" required placeholder="Enter full name" class="w-full dark:bg-obsidian-950 bg-slate-50 border dark:border-slate-700 border-slate-300 rounded-xl px-4 py-2.5 text-sm dark:text-white text-slate-900 outline-none focus:border-indigo-500">
                     </div>
-
                     <div>
                         <label class="block text-xs font-semibold dark:text-slate-300 text-slate-700 mb-1.5">Email or Username *</label>
-                        <div class="relative">
-                            <i data-lucide="mail" class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                            <input type="text" id="setup-email" required placeholder="Enter email or username" class="w-full dark:bg-obsidian-950/90 bg-slate-50 border dark:border-slate-700/80 border-slate-300 focus:border-indigo-500 rounded-xl pl-10 pr-4 py-2.5 text-sm dark:text-white text-slate-900 outline-none transition">
-                        </div>
+                        <input type="text" id="setup-email" required placeholder="Enter email or username" class="w-full dark:bg-obsidian-950 bg-slate-50 border dark:border-slate-700 border-slate-300 rounded-xl px-4 py-2.5 text-sm dark:text-white text-slate-900 outline-none focus:border-indigo-500">
                     </div>
-
                     <div>
                         <label class="block text-xs font-semibold dark:text-slate-300 text-slate-700 mb-1.5">Master Password *</label>
                         <div class="relative">
-                            <i data-lucide="lock" class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                            <input type="password" id="setup-password" required minlength="4" placeholder="••••••••" class="w-full dark:bg-obsidian-950/90 bg-slate-50 border dark:border-slate-700/80 border-slate-300 focus:border-indigo-500 rounded-xl pl-10 pr-4 py-2.5 text-sm dark:text-white text-slate-900 outline-none transition">
-                        </div>
-                    </div>
-
-                    <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold text-sm shadow-lg shadow-indigo-600/25 transition flex items-center justify-center gap-2 mt-2">
-                        <i data-lucide="crown" class="w-4 h-4"></i>
-                        <span>Create Admin Account & Enter</span>
-                    </button>
-                </form>
-
-                <!-- Standard Login Form (Admin & Sub-Admins) -->
-                <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
-                    <div>
-                        <label class="block text-xs font-semibold dark:text-slate-300 text-slate-700 mb-1.5">Email or Username</label>
-                        <div class="relative">
-                            <i data-lucide="at-sign" class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                            <input type="text" id="login-identifier" required placeholder="Enter your email or username" class="w-full dark:bg-obsidian-950/90 bg-slate-50 border dark:border-slate-700/80 border-slate-300 focus:border-indigo-500 rounded-xl pl-10 pr-4 py-2.5 text-sm dark:text-white text-slate-900 outline-none transition">
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-semibold dark:text-slate-300 text-slate-700 mb-1.5">Password</label>
-                        <div class="relative">
-                            <i data-lucide="key-round" class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                            <input type="password" id="login-password" required placeholder="••••••••" class="w-full dark:bg-obsidian-950/90 bg-slate-50 border dark:border-slate-700/80 border-slate-300 focus:border-indigo-500 rounded-xl pl-10 pr-10 py-2.5 text-sm dark:text-white text-slate-900 outline-none transition">
-                            <button type="button" onclick="togglePasswordVisibility('login-password', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-indigo-400">
+                            <input type="password" id="setup-password" required minlength="4" placeholder="••••••••" class="w-full dark:bg-obsidian-950 bg-slate-50 border dark:border-slate-700 border-slate-300 rounded-xl px-4 py-2.5 pr-10 text-sm dark:text-white text-slate-900 outline-none focus:border-indigo-500">
+                            <button type="button" onclick="togglePasswordVisibility('setup-password', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-indigo-400">
                                 <i data-lucide="eye" class="w-4 h-4"></i>
                             </button>
                         </div>
                     </div>
-
-                    <div id="login-error-box" class="hidden bg-rose-500/10 border border-rose-500/30 rounded-xl p-3 text-xs text-rose-400 flex items-center gap-2">
-                        <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
-                        <span id="login-error-text">Invalid login credentials.</span>
-                    </div>
-
-                    <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-lg shadow-indigo-600/25 transition flex items-center justify-center gap-2">
-                        <i data-lucide="log-in" class="w-4 h-4"></i>
-                        <span>Sign In</span>
+                    <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold shadow-lg shadow-indigo-600/25 transition">
+                        Create Manager Account & Enter
                     </button>
+                </form>
 
-                    <div class="pt-4 border-t dark:border-slate-800/80 border-slate-200 flex items-center justify-between text-[11px] dark:text-slate-400 text-slate-500">
-                        <span class="flex items-center gap-1.5">
-                            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-                            Admin: Full Access
-                        </span>
-                        <span class="flex items-center gap-1.5">
-                            <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
-                            Sub-Admin: Support Access
-                        </span>
+                <!-- Standard Team Login Form -->
+                <form id="login-form" onsubmit="handleLogin(event)" class="hidden space-y-4">
+                    <div id="login-error-box" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-semibold flex items-center gap-2">
+                        <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+                        <span id="login-error-text"></span>
                     </div>
+                    <div>
+                        <label class="block text-xs font-semibold dark:text-slate-300 text-slate-700 mb-1.5">Email or Username *</label>
+                        <input type="text" id="login-identifier" required placeholder="admin@ycreations.com" class="w-full dark:bg-obsidian-950 bg-slate-50 border dark:border-slate-700 border-slate-300 rounded-xl px-4 py-2.5 text-sm dark:text-white text-slate-900 outline-none focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold dark:text-slate-300 text-slate-700 mb-1.5">Password *</label>
+                        <div class="relative">
+                            <input type="password" id="login-password" required placeholder="••••••••" class="w-full dark:bg-obsidian-950 bg-slate-50 border dark:border-slate-700 border-slate-300 rounded-xl px-4 py-2.5 pr-10 text-sm dark:text-white text-slate-900 outline-none focus:border-indigo-500">
+                            <button type="button" onclick="togglePasswordVisibility('login-password', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-indigo-400">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold shadow-lg shadow-indigo-600/25 transition">
+                        Sign In
+                    </button>
                 </form>
             </div>
-
-            <p class="text-center text-[11px] text-slate-500 mt-6">
-                © 2026 Y Creations — CEO & Founder: Youssef Mohamed Hassan
-            </p>
         </div>
-    </section>
+    </div>
 
     <!-- ===================================================================== -->
-    <!-- 2. MAIN WORKSPACE SHELL (HIDDEN UNTIL AUTHENTICATED)                  -->
+    <!-- 2. MAIN WORKSPACE SHELL (SIDEBAR + TOPBAR + VIEWS)                    -->
     <!-- ===================================================================== -->
     <div id="dashboard-shell" class="hidden min-h-screen flex">
-        
-        <!-- Mobile Sidebar Backdrop -->
-        <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-40 hidden lg:hidden"></div>
+        <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-30 hidden lg:hidden"></div>
 
-        <!-- Left Sidebar Navigation -->
-        <aside id="app-sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-68 dark:bg-obsidian-900/95 bg-white/95 backdrop-blur-xl border-r dark:border-slate-800/80 border-slate-200 flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0 shrink-0">
-            <div>
-                <!-- Sidebar Brand -->
-                <div class="h-20 px-6 flex items-center justify-between border-b dark:border-slate-800/80 border-slate-200">
+        <!-- Sidebar -->
+        <aside id="app-sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-68 max-w-[270px] w-full glass-panel border-r dark:border-slate-800/80 border-slate-200 flex flex-col justify-between p-4 transition-transform duration-300 -translate-x-full lg:translate-x-0">
+            <div class="space-y-6">
+                <div class="flex items-center justify-between px-2 pt-1">
                     <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-600 to-emerald-500 flex items-center justify-center shadow-lg shadow-indigo-500/20">
-                            <span class="text-white font-extrabold text-xl">Y</span>
-                        </div>
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white font-extrabold text-base shadow-md">YC</div>
                         <div>
-                            <h2 class="font-extrabold text-base dark:text-white text-slate-900 tracking-tight">Y Creations</h2>
-                            <p class="text-[11px] text-slate-400 font-medium">Operations Hub</p>
+                            <h1 class="text-base font-extrabold dark:text-white text-slate-900 leading-tight">Y Creations</h1>
+                            <p class="text-[11px] text-slate-400">Control Center</p>
                         </div>
                     </div>
-                    <button onclick="toggleMobileSidebar(false)" class="lg:hidden p-2 rounded-lg text-slate-400 hover:text-indigo-500">
+                    <button onclick="toggleMobileSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white">
                         <i data-lucide="x" class="w-5 h-5"></i>
                     </button>
                 </div>
 
-                <!-- Navigation Menu -->
-                <nav class="p-4 space-y-1.5">
-                    <p class="px-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">Workspace</p>
-
-                    <button onclick="switchView('projects')" id="nav-projects" class="nav-item w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-semibold bg-indigo-600/15 text-indigo-400 border border-indigo-500/30 transition">
-                        <span class="flex items-center gap-3">
-                            <i data-lucide="layout-grid" class="w-4 h-4"></i>
-                            <span>Client Websites</span>
-                        </span>
-                        <span id="sidebar-project-count" class="text-[11px] font-mono bg-indigo-500/20 text-indigo-400 px-2 py-0.5 rounded-full">0</span>
+                <nav class="space-y-1.5">
+                    <button id="nav-projects" onclick="switchView('projects')" class="nav-item w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-semibold bg-indigo-600/15 text-indigo-400 border border-indigo-500/30 transition">
+                        <span class="flex items-center gap-2.5"><i data-lucide="layout-grid" class="w-4 h-4"></i><span>Client Websites</span></span>
+                        <span id="sidebar-project-count" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/20 text-indigo-300">0</span>
                     </button>
 
-                    <!-- Admin-Only: Support Team Management -->
-                    <button onclick="switchView('team')" id="nav-team" class="nav-item w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-semibold text-slate-400 hover:text-indigo-400 hover:bg-slate-800/40 transition">
-                        <span class="flex items-center gap-3">
-                            <i data-lucide="users" class="w-4 h-4"></i>
-                            <span>Sub-Admins & Team</span>
-                        </span>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-400 border border-amber-500/25">Admin</span>
+                    <button id="nav-team" onclick="switchView('team')" class="nav-item w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-semibold text-slate-400 hover:text-indigo-400 hover:bg-slate-800/40 transition">
+                        <span class="flex items-center gap-2.5"><i data-lucide="users" class="w-4 h-4"></i><span>Sub-Admins & Team</span></span>
                     </button>
 
-                    <!-- Activity Log -->
-                    <button onclick="switchView('logs')" id="nav-logs" class="nav-item w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-semibold text-slate-400 hover:text-indigo-400 hover:bg-slate-800/40 transition">
-                        <span class="flex items-center gap-3">
-                            <i data-lucide="history" class="w-4 h-4"></i>
-                            <span>Activity History</span>
-                        </span>
-                        <span id="sidebar-logs-count" class="text-[11px] font-mono text-slate-500">0</span>
+                    <button id="nav-logs" onclick="switchView('logs')" class="nav-item w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-semibold text-slate-400 hover:text-indigo-400 hover:bg-slate-800/40 transition">
+                        <span class="flex items-center gap-2.5"><i data-lucide="history" class="w-4 h-4"></i><span>Activity Logs</span></span>
+                        <span id="sidebar-logs-count" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-400">0</span>
                     </button>
 
-                    <!-- Admin-Only: Cloud & Backup -->
-                    <button onclick="switchView('firebase')" id="nav-firebase" class="nav-item w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-semibold text-slate-400 hover:text-indigo-400 hover:bg-slate-800/40 transition">
-                        <span class="flex items-center gap-3">
-                            <i data-lucide="cloud" class="w-4 h-4 text-amber-500"></i>
-                            <span>Cloud & Backup</span>
-                        </span>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-400 border border-amber-500/25">Admin</span>
+                    <button id="nav-firebase" onclick="switchView('firebase')" class="nav-item w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-semibold text-slate-400 hover:text-indigo-400 hover:bg-slate-800/40 transition">
+                        <span class="flex items-center gap-2.5"><i data-lucide="cloud" class="w-4 h-4"></i><span>Cloud & Backup</span></span>
                     </button>
                 </nav>
             </div>
 
-            <!-- Sidebar Bottom: Current User Profile & Logout -->
-            <div class="p-4 border-t dark:border-slate-800/80 border-slate-200 space-y-3">
-                <div class="dark:bg-obsidian-950/90 bg-slate-100 border dark:border-slate-800/90 border-slate-200 rounded-2xl p-3.5">
-                    <div class="flex items-center gap-3">
-                        <div id="sidebar-user-avatar" class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center font-extrabold text-sm shrink-0">
-                            YM
-                        </div>
-                        <div class="min-w-0 flex-1">
-                            <p id="sidebar-user-name" class="text-xs font-bold dark:text-white text-slate-900 truncate">Admin</p>
-                            <div class="mt-1">
-                                <span id="sidebar-user-role-badge" class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30">
-                                    Admin
-                                </span>
-                            </div>
-                        </div>
+            <!-- Current User Profile Card -->
+            <div class="dark:bg-obsidian-950/90 bg-slate-100 rounded-2xl p-3.5 border dark:border-slate-800 border-slate-200 space-y-3">
+                <div class="flex items-center gap-3">
+                    <div id="sidebar-user-avatar" class="w-10 h-10 rounded-xl bg-indigo-600/20 border border-indigo-500/30 text-indigo-400 flex items-center justify-center font-extrabold text-sm shrink-0">YC</div>
+                    <div class="min-w-0">
+                        <p id="sidebar-user-name" class="text-xs font-extrabold dark:text-white text-slate-900 truncate">User</p>
+                        <div id="sidebar-user-role-badge" class="mt-1"></div>
                     </div>
                 </div>
-
-                <button onclick="handleLogout()" class="w-full py-2.5 px-4 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/25 text-xs font-bold transition flex items-center justify-center gap-2">
-                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                <button onclick="handleLogout()" class="w-full py-2 px-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                    <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
                     <span>Sign Out</span>
                 </button>
             </div>
@@ -342,328 +267,253 @@
 
         <!-- Main Workspace Content -->
         <div class="flex-1 flex flex-col min-w-0">
-            
-            <!-- Top Navigation Header -->
-            <header class="sticky top-0 z-30 h-20 dark:bg-obsidian-950/85 bg-white/85 backdrop-blur-xl border-b dark:border-slate-800/80 border-slate-200 px-4 sm:px-8 flex items-center justify-between gap-3">
+            <!-- Top Header -->
+            <header class="sticky top-0 z-20 glass-panel border-b dark:border-slate-800/80 border-slate-200 px-4 sm:px-8 py-4 flex items-center justify-between gap-4">
                 <div class="flex items-center gap-3 min-w-0">
-                    <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2.5 rounded-xl dark:bg-obsidian-900 bg-slate-100 border dark:border-slate-800 border-slate-200 dark:text-slate-300 text-slate-700">
+                    <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-xl dark:bg-obsidian-900 bg-slate-100 text-slate-400">
                         <i data-lucide="menu" class="w-5 h-5"></i>
                     </button>
-                    <div class="truncate">
-                        <h1 id="topbar-page-title" class="text-base sm:text-xl font-extrabold dark:text-white text-slate-900 truncate">Client Websites & Operations</h1>
-                        <p id="topbar-page-subtitle" class="text-xs text-slate-400 hidden sm:block">Manage website status, billing renewals, and direct client support</p>
+                    <div class="min-w-0">
+                        <h2 id="topbar-page-title" class="text-base sm:text-xl font-extrabold dark:text-white text-slate-900 truncate">Client Websites & Operations</h2>
+                        <p id="topbar-page-subtitle" class="text-xs text-slate-400 truncate hidden sm:block">Select any project tile to manage status, client support, and renewals</p>
                     </div>
                 </div>
 
-                <!-- Right Controls -->
                 <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
-                    <!-- Light / Dark Theme Switch -->
-                    <button onclick="toggleTheme()" id="theme-toggle-btn" title="Switch Light/Dark Theme" class="p-2.5 rounded-xl dark:bg-obsidian-900 bg-slate-100 border dark:border-slate-800 border-slate-200 text-slate-400 hover:text-indigo-400 transition">
+                    <button id="connection-status-pill" onclick="handleConnectionBadgeClick()" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/25">
+                        <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                        <span>Connecting...</span>
+                    </button>
+
+                    <button onclick="forceFirebaseSync()" title="Sync Now" class="p-2 rounded-xl dark:bg-obsidian-900 bg-slate-100 border dark:border-slate-800 border-slate-200 text-slate-400 hover:text-indigo-400 transition">
+                        <i id="sync-now-btn" data-lucide="refresh-cw" class="w-4 h-4"></i>
+                    </button>
+
+                    <button id="theme-toggle-btn" onclick="toggleTheme()" title="Switch Theme" class="p-2 rounded-xl dark:bg-obsidian-900 bg-slate-100 border dark:border-slate-800 border-slate-200 text-slate-400 hover:text-indigo-400 transition">
                         <i data-lucide="sun" class="w-4 h-4"></i>
                     </button>
 
-                    <!-- Force Sync Now Button -->
-                    <button onclick="forceFirebaseSync()" id="sync-now-btn" title="Refresh & Sync with Firebase Now" class="p-2.5 rounded-xl dark:bg-obsidian-900 bg-slate-100 border dark:border-slate-800 border-slate-200 text-cyan-400 hover:bg-cyan-500/15 transition">
-                        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                    <button id="header-add-subadmin-btn" onclick="openSubAdminModal()" class="hidden px-3.5 py-2 rounded-xl bg-cyan-600/15 hover:bg-cyan-600/25 text-cyan-400 border border-cyan-500/30 text-xs font-bold transition items-center gap-1.5 sm:inline-flex">
+                        <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+                        <span>+ Add Sub-Admin</span>
                     </button>
 
-                    <!-- Cloud Sync Status Pill -->
-                    <button onclick="handleConnectionBadgeClick()" id="connection-status-pill" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/25 hover:bg-amber-500/20 transition">
-                        <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-                        <span class="hidden md:inline">Connecting...</span>
-                        <span class="md:hidden">Sync</span>
-                    </button>
-
-                    <!-- Admin Quick Add Sub-Admin Button -->
-                    <button id="header-add-subadmin-btn" onclick="openSubAdminModal()" class="hidden px-3.5 py-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-400 border border-cyan-500/30 text-xs sm:text-sm font-bold transition flex items-center gap-2">
-                        <i data-lucide="user-plus" class="w-4 h-4"></i>
-                        <span class="hidden sm:inline">Add Sub-Admin</span>
-                    </button>
-
-                    <!-- Add Client Website Button -->
-                    <button id="header-add-project-btn" onclick="openProjectModal()" class="px-3.5 sm:px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-indigo-600/25 transition flex items-center gap-2">
+                    <button id="header-add-project-btn" onclick="openProjectModal()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-lg shadow-indigo-600/25 transition flex items-center gap-1.5">
                         <i data-lucide="plus" class="w-4 h-4"></i>
                         <span>Add Client</span>
                     </button>
                 </div>
             </header>
 
-            <!-- =============================================================== -->
-            <!-- VIEW A: CLIENT WEBSITES DASHBOARD (CARDS & TABLE VIEW)          -->
-            <!-- =============================================================== -->
-            <main id="view-projects" class="flex-1 p-4 sm:p-8 max-w-[1440px] w-full mx-auto space-y-6">
-                
-                <!-- Sub-Admin Active Permissions Banner -->
-                <div id="subadmin-notice-banner" class="hidden bg-cyan-500/10 border border-cyan-500/25 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div class="flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center shrink-0">
-                            <i data-lucide="headphones" class="w-5 h-5"></i>
-                        </div>
-                        <div>
-                            <p class="text-xs sm:text-sm font-bold text-cyan-300">Support Team Member (Sub-Admin)</p>
-                            <p id="subadmin-perms-summary" class="text-xs text-slate-400 mt-0.5"></p>
-                        </div>
+            <!-- Content Views Container -->
+            <main class="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto space-y-6">
+
+                <!-- Sub-Admin Role Notice Banner -->
+                <div id="subadmin-notice-banner" class="hidden glass-panel rounded-2xl p-4 border border-cyan-500/30 bg-cyan-500/5 flex items-center gap-3">
+                    <i data-lucide="headphones" class="w-5 h-5 text-cyan-400 shrink-0"></i>
+                    <div>
+                        <p class="text-xs font-bold text-cyan-300">Support Team Mode (Sub-Admin)</p>
+                        <p id="subadmin-perms-summary" class="text-xs text-slate-400 mt-0.5"></p>
                     </div>
                 </div>
 
-                <!-- 4 Real-Time KPI Cards -->
-                <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-                    <div class="glass-card rounded-2xl p-5 flex items-center justify-between">
-                        <div>
-                            <p class="text-xs font-semibold text-slate-400 mb-1">Total Websites</p>
-                            <h3 id="kpi-total" class="text-3xl font-extrabold dark:text-white text-slate-900 font-mono">0</h3>
+                <!-- ========================================================= -->
+                <!-- VIEW 1: CLIENT WEBSITES (HOME TILES & KPIs)               -->
+                <!-- ========================================================= -->
+                <section id="view-projects" class="space-y-6">
+                    <!-- KPI Cards -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="glass-card rounded-2xl p-4 sm:p-5">
+                            <p class="text-xs text-slate-400 font-semibold">Total Websites</p>
+                            <p id="kpi-total" class="text-2xl sm:text-3xl font-extrabold dark:text-white text-slate-900 mt-1">0</p>
                         </div>
-                        <div class="w-12 h-12 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 flex items-center justify-center">
-                            <i data-lucide="globe" class="w-6 h-6"></i>
+                        <div class="glass-card rounded-2xl p-4 sm:p-5">
+                            <p class="text-xs text-emerald-400 font-semibold">Live & Online</p>
+                            <p id="kpi-active" class="text-2xl sm:text-3xl font-extrabold text-emerald-400 mt-1">0</p>
+                        </div>
+                        <div class="glass-card rounded-2xl p-4 sm:p-5">
+                            <p class="text-xs text-rose-400 font-semibold">Paused</p>
+                            <p id="kpi-paused" class="text-2xl sm:text-3xl font-extrabold text-rose-400 mt-1">0</p>
+                        </div>
+                        <div class="glass-card rounded-2xl p-4 sm:p-5">
+                            <p class="text-xs text-amber-400 font-semibold">Due Soon (≤ 5d)</p>
+                            <p id="kpi-due" class="text-2xl sm:text-3xl font-extrabold text-amber-400 mt-1">0</p>
                         </div>
                     </div>
 
-                    <div class="glass-card rounded-2xl p-5 flex items-center justify-between">
-                        <div>
-                            <p class="text-xs font-semibold text-slate-400 mb-1">Active & Live</p>
-                            <div class="flex items-center gap-2">
-                                <h3 id="kpi-active" class="text-3xl font-extrabold text-emerald-400 font-mono">0</h3>
-                                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Online</span>
+                    <!-- Search, Filters & Layout Switcher Toolbar -->
+                    <div id="projects-toolbar" class="hidden flex-col md:flex-row md:items-center justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-2 flex-1">
+                            <div class="relative flex-1 min-w-[220px] max-w-sm">
+                                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                                <input type="text" id="project-search-input" oninput="renderProjects()" placeholder="Search project, client, or phone..." class="w-full dark:bg-obsidian-900 bg-white border dark:border-slate-800 border-slate-200 rounded-xl pl-10 pr-4 py-2 text-xs dark:text-white text-slate-900 outline-none focus:border-indigo-500">
+                            </div>
+                            <div class="flex items-center gap-1 dark:bg-obsidian-900 bg-slate-100 p-1 rounded-xl border dark:border-slate-800 border-slate-200">
+                                <button onclick="setProjectFilter('all')" id="filter-btn-all" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition">All</button>
+                                <button onclick="setProjectFilter('active')" id="filter-btn-active" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-emerald-400 transition">Live</button>
+                                <button onclick="setProjectFilter('paused')" id="filter-btn-paused" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-rose-400 transition">Paused</button>
+                                <button onclick="setProjectFilter('due')" id="filter-btn-due" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-amber-400 transition">Due Soon</button>
                             </div>
                         </div>
-                        <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center">
-                            <i data-lucide="check-circle-2" class="w-6 h-6"></i>
-                        </div>
-                    </div>
 
-                    <div class="glass-card rounded-2xl p-5 flex items-center justify-between">
-                        <div>
-                            <p class="text-xs font-semibold text-slate-400 mb-1">Paused / Suspended</p>
-                            <div class="flex items-center gap-2">
-                                <h3 id="kpi-paused" class="text-3xl font-extrabold text-rose-400 font-mono">0</h3>
-                                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-400 border border-rose-500/20">Paused</span>
-                            </div>
-                        </div>
-                        <div class="w-12 h-12 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-400 flex items-center justify-center">
-                            <i data-lucide="pause-circle" class="w-6 h-6"></i>
-                        </div>
-                    </div>
-
-                    <div class="glass-card rounded-2xl p-5 flex items-center justify-between">
-                        <div>
-                            <p class="text-xs font-semibold text-slate-400 mb-1">Renewals Due Soon</p>
-                            <div class="flex items-center gap-2">
-                                <h3 id="kpi-due" class="text-3xl font-extrabold text-amber-400 font-mono">0</h3>
-                                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20">Follow-up</span>
-                            </div>
-                        </div>
-                        <div class="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center">
-                            <i data-lucide="calendar-clock" class="w-6 h-6"></i>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- Search, Filter & Layout Switcher Toolbar -->
-                <section id="projects-toolbar" class="hidden flex-col xl:flex-row xl:items-center justify-between gap-4 glass-panel rounded-2xl p-4">
-                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1">
-                        <!-- Search -->
-                        <div class="relative flex-1 max-w-md">
-                            <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                            <input type="text" id="project-search-input" oninput="renderProjects()" placeholder="Search by client name, phone, website, or domain..." class="w-full dark:bg-obsidian-950 bg-slate-50 border dark:border-slate-800 border-slate-200 focus:border-indigo-500 rounded-xl pl-10 pr-4 py-2.5 text-sm dark:text-white text-slate-900 placeholder-slate-500 outline-none transition">
-                        </div>
-
-                        <!-- Status Filter Tabs -->
-                        <div class="flex items-center gap-1 dark:bg-obsidian-950 bg-slate-100 p-1 rounded-xl border dark:border-slate-800 border-slate-200 self-start sm:self-auto">
-                            <button onclick="setProjectFilter('all')" id="filter-btn-all" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition">All</button>
-                            <button onclick="setProjectFilter('active')" id="filter-btn-active" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-indigo-400 transition">Active</button>
-                            <button onclick="setProjectFilter('paused')" id="filter-btn-paused" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-indigo-400 transition">Paused</button>
-                            <button onclick="setProjectFilter('due')" id="filter-btn-due" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-indigo-400 transition">Due Soon</button>
-                        </div>
-                    </div>
-
-                    <!-- Layout Switcher (Grid vs Table) & Quick Actions -->
-                    <div class="flex flex-wrap items-center gap-2">
-                        <!-- View Toggle: Clean Tiles vs Compact Table -->
-                        <div class="flex items-center gap-1 dark:bg-obsidian-950 bg-slate-100 p-1 rounded-xl border dark:border-slate-800 border-slate-200">
-                            <button onclick="setLayoutMode('grid')" id="layout-btn-grid" title="Clean Project Tiles" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition flex items-center gap-1.5">
-                                <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
-                                <span>Tiles</span>
+                        <div class="flex items-center gap-2">
+                            <button onclick="pingAllProjects()" class="px-3 py-2 rounded-xl dark:bg-obsidian-900 bg-white border dark:border-slate-800 border-slate-200 text-xs font-bold text-cyan-400 hover:border-cyan-500/40 transition flex items-center gap-1.5">
+                                <i data-lucide="activity" class="w-3.5 h-3.5"></i>
+                                <span>Check All</span>
                             </button>
-                            <button onclick="setLayoutMode('table')" id="layout-btn-table" title="Compact Table View" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-indigo-400 transition flex items-center gap-1.5">
-                                <i data-lucide="list" class="w-3.5 h-3.5"></i>
-                                <span>Table</span>
+                            <button id="bulk-emergency-btn" onclick="bulkSetAllProjectsStatus(false)" class="px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/25 text-xs font-bold transition flex items-center gap-1.5">
+                                <i data-lucide="shield-off" class="w-3.5 h-3.5"></i>
+                                <span>Pause All</span>
                             </button>
+                            <div class="flex items-center gap-1 dark:bg-obsidian-900 bg-slate-100 p-1 rounded-xl border dark:border-slate-800 border-slate-200">
+                                <button id="layout-btn-grid" onclick="setLayoutMode('grid')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition flex items-center gap-1.5">
+                                    <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <button id="layout-btn-table" onclick="setLayoutMode('table')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-indigo-400 transition flex items-center gap-1.5">
+                                    <i data-lucide="list" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
                         </div>
-
-                        <button onclick="pingAllProjects()" class="px-3 py-2 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs font-semibold transition flex items-center gap-1.5">
-                            <i data-lucide="activity" class="w-3.5 h-3.5"></i>
-                            <span>Check All Sites</span>
-                        </button>
-
-                        <button id="bulk-emergency-btn" onclick="bulkSetAllProjectsStatus(false)" class="px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 text-xs font-semibold transition flex items-center gap-1.5">
-                            <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i>
-                            <span>Pause All</span>
-                        </button>
                     </div>
-                </section>
 
-                <!-- Clean Clickable Project Tiles Grid (Home Overview) -->
-                <section id="projects-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4"></section>
+                    <!-- Project Tiles Grid -->
+                    <div id="projects-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
 
-                <!-- Compact Table Layout (Alternative clean layout) -->
-                <section id="projects-table-wrap" class="hidden glass-panel rounded-3xl overflow-hidden">
-                    <div class="overflow-x-auto">
+                    <!-- Compact Table View -->
+                    <div id="projects-table-wrap" class="hidden glass-panel rounded-3xl overflow-x-auto border dark:border-slate-800 border-slate-200">
                         <table class="w-full text-left border-collapse">
                             <thead>
-                                <tr class="border-b dark:border-slate-800 border-slate-200 dark:bg-obsidian-900/80 bg-slate-100 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                                    <th class="py-3.5 px-5">Website & Domain</th>
-                                    <th class="py-3.5 px-4">Client & Phone Support</th>
+                                <tr class="border-b dark:border-slate-800 border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                                    <th class="py-3.5 px-5">Website</th>
+                                    <th class="py-3.5 px-4">Client & Support</th>
                                     <th class="py-3.5 px-4">Subscription</th>
-                                    <th class="py-3.5 px-4">Status Switch</th>
-                                    <th class="py-3.5 px-5 text-right">Quick Actions</th>
+                                    <th class="py-3.5 px-4">Status</th>
+                                    <th class="py-3.5 px-5 text-right">Actions</th>
                                 </tr>
                             </thead>
                             <tbody id="projects-table-body" class="divide-y dark:divide-slate-800/70 divide-slate-200 text-xs"></tbody>
                         </table>
                     </div>
-                </section>
 
-                <!-- Clean Empty State (Zero Dummy Data) -->
-                <section id="projects-empty-state" class="glass-panel rounded-3xl border border-dashed dark:border-slate-700/80 border-slate-300 p-10 sm:p-16 text-center max-w-2xl mx-auto">
-                    <div class="w-16 h-16 rounded-2xl bg-indigo-500/10 border border-indigo-500/25 text-indigo-400 flex items-center justify-center mx-auto mb-5 shadow-lg shadow-indigo-500/10">
-                        <i data-lucide="folder-plus" class="w-8 h-8"></i>
-                    </div>
-                    <h3 id="empty-title" class="text-xl sm:text-2xl font-extrabold dark:text-white text-slate-900 mb-2">No Client Websites Yet</h3>
-                    <p id="empty-desc" class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto leading-relaxed mb-7">
-                        Your workspace is clean and ready. Add your first client website along with their phone number so your support team can manage status, renewals, and direct WhatsApp/phone follow-ups.
-                    </p>
-                    <div class="flex flex-wrap items-center justify-center gap-3">
-                        <button id="empty-add-btn" onclick="openProjectModal()" class="px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-indigo-600/25 transition flex items-center gap-2">
-                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                    <!-- Empty State -->
+                    <div id="projects-empty-state" class="glass-panel rounded-3xl p-10 sm:p-16 text-center max-w-xl mx-auto space-y-4">
+                        <div class="w-16 h-16 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-400 mx-auto flex items-center justify-center">
+                            <i data-lucide="globe" class="w-8 h-8"></i>
+                        </div>
+                        <h3 id="empty-title" class="text-lg font-extrabold dark:text-white text-slate-900">No Client Websites Yet</h3>
+                        <p id="empty-desc" class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                            Your workspace is clean and ready. Add your first client website along with their phone number so your support team can manage status, renewals, and direct WhatsApp/phone follow-ups.
+                        </p>
+                        <button id="empty-add-btn" onclick="openProjectModal()" class="px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-lg shadow-indigo-600/25 transition inline-flex items-center gap-2">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
                             <span>Add First Client Website</span>
                         </button>
                     </div>
                 </section>
-            </main>
 
-            <!-- =============================================================== -->
-            <!-- VIEW A2: DEDICATED PROJECT DETAILS PAGE (CLICKED FROM HOME)     -->
-            <!-- =============================================================== -->
-            <main id="view-project-details" class="hidden flex-1 p-4 sm:p-8 max-w-5xl w-full mx-auto space-y-6">
-                <!-- Back Navigation Bar -->
-                <div class="flex items-center justify-between gap-4">
-                    <button onclick="closeProjectDetails()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl dark:bg-obsidian-900 bg-white border dark:border-slate-800 border-slate-200 hover:border-indigo-500/50 text-xs sm:text-sm font-bold dark:text-slate-200 text-slate-800 transition shadow-sm">
-                        <i data-lucide="arrow-left" class="w-4 h-4 text-indigo-400"></i>
-                        <span>Back to All Projects</span>
-                    </button>
-
-                    <div id="detail-header-actions" class="flex items-center gap-2"></div>
-                </div>
-
-                <!-- Dynamic Details Content Container -->
-                <div id="project-details-content" class="space-y-6"></div>
-            </main>
-
-            <!-- =============================================================== -->
-            <!-- VIEW B: SUPPORT TEAM MANAGEMENT (ADMIN ONLY)                    -->
-            <!-- =============================================================== -->
-            <main id="view-team" class="hidden flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto space-y-6">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div>
-                        <h2 class="text-lg sm:text-xl font-extrabold dark:text-white text-slate-900">Support Team & Access Permissions</h2>
-                        <p class="text-xs text-slate-400 mt-1">Create accounts for your non-technical support staff (Sub-Admins) and choose what actions they can perform.</p>
+                <!-- ========================================================= -->
+                <!-- VIEW 2: DEDICATED CLIENT PROJECT DETAILS                  -->
+                <!-- ========================================================= -->
+                <section id="view-project-details" class="hidden space-y-6">
+                    <div class="flex items-center justify-between gap-3">
+                        <button onclick="closeProjectDetails()" class="px-4 py-2 rounded-xl dark:bg-obsidian-900 bg-white border dark:border-slate-800 border-slate-200 hover:border-indigo-500/50 dark:text-slate-200 text-slate-800 text-xs font-bold transition inline-flex items-center gap-2">
+                            <i data-lucide="arrow-left" class="w-4 h-4 text-indigo-400"></i>
+                            <span>Back to All Projects</span>
+                        </button>
+                        <div id="detail-header-actions" class="flex items-center gap-2"></div>
                     </div>
-                    <button onclick="openSubAdminModal()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-indigo-600/25 transition flex items-center gap-2 self-start sm:self-auto">
-                        <i data-lucide="user-plus" class="w-4 h-4"></i>
-                        <span>Add Support Member</span>
-                    </button>
-                </div>
+                    <div id="project-details-content" class="space-y-6"></div>
+                </section>
 
-                <div id="team-list-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
-            </main>
-
-            <!-- =============================================================== -->
-            <!-- VIEW C: ACTIVITY HISTORY (AUDIT LOG)                            -->
-            <!-- =============================================================== -->
-            <main id="view-logs" class="hidden flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto space-y-6">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div>
-                        <h2 class="text-lg sm:text-xl font-extrabold dark:text-white text-slate-900">Team Activity History</h2>
-                        <p class="text-xs text-slate-400 mt-1">Track every website pause, activation, banner update, and client edit made by your team.</p>
-                    </div>
-                    <button id="clear-logs-btn" onclick="clearAuditLogs()" class="hidden px-3.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/25 text-xs font-semibold transition flex items-center gap-2 self-start sm:self-auto">
-                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                        <span>Clear History</span>
-                    </button>
-                </div>
-
-                <div id="audit-logs-container" class="glass-panel rounded-3xl overflow-hidden"></div>
-            </main>
-
-            <!-- =============================================================== -->
-            <!-- VIEW D: CLOUD SYNC & BACKUP (ADMIN ONLY)                        -->
-            <!-- =============================================================== -->
-            <main id="view-firebase" class="hidden flex-1 p-4 sm:p-8 max-w-4xl w-full mx-auto space-y-6">
-                <div class="glass-panel rounded-3xl p-6 sm:p-8 space-y-6">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b dark:border-slate-800 border-slate-200 pb-5">
-                        <div class="flex items-center gap-3.5">
-                            <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center shrink-0">
-                                <i data-lucide="cloud" class="w-6 h-6"></i>
-                            </div>
-                            <div>
-                                <h2 class="text-lg sm:text-xl font-extrabold dark:text-white text-slate-900">Cloud Sync Settings (Firebase)</h2>
-                                <p class="text-xs text-slate-400 mt-1">Connected to your Firebase cloud project for instant website control across all devices.</p>
-                            </div>
+                <!-- ========================================================= -->
+                <!-- VIEW 3: SUB-ADMINS & SUPPORT TEAM MANAGEMENT              -->
+                <!-- ========================================================= -->
+                <section id="view-team" class="hidden space-y-6">
+                    <div class="glass-panel rounded-3xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h3 class="text-base font-extrabold dark:text-white text-slate-900">Sub-Admins & Support Staff</h3>
+                            <p class="text-xs text-slate-400 mt-1">Create accounts for your support team, edit their permissions anytime, or suspend/delete access.</p>
                         </div>
-                        <span id="fb-view-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30 self-start sm:self-auto">Disconnected</span>
-                    </div>
-
-                    <div class="flex items-center gap-2 dark:bg-obsidian-950 bg-slate-100 p-1.5 rounded-2xl border dark:border-slate-800 border-slate-200">
-                        <button type="button" onclick="switchFirebaseTab('connect')" id="fb-tab-connect" class="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold bg-indigo-600 text-white transition flex items-center justify-center gap-2">
-                            <i data-lucide="plug-zap" class="w-4 h-4"></i>
-                            <span>1. Cloud Connection</span>
-                        </button>
-                        <button type="button" onclick="switchFirebaseTab('guide')" id="fb-tab-guide" class="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold text-slate-400 hover:text-indigo-400 transition flex items-center justify-center gap-2">
-                            <i data-lucide="shield-check" class="w-4 h-4"></i>
-                            <span>2. Firestore Security Rules</span>
+                        <button onclick="openSubAdminModal()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-lg shadow-indigo-600/25 transition inline-flex items-center gap-2 shrink-0">
+                            <i data-lucide="user-plus" class="w-4 h-4"></i>
+                            <span>Add Sub-Admin</span>
                         </button>
                     </div>
+                    <div id="team-list-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+                </section>
 
-                    <div id="fb-panel-connect" class="space-y-4">
-                        <form onsubmit="saveFirebaseConfig(event)" class="space-y-4">
+                <!-- ========================================================= -->
+                <!-- VIEW 4: ACTIVITY LOGS                                     -->
+                <!-- ========================================================= -->
+                <section id="view-logs" class="hidden space-y-6">
+                    <div class="glass-panel rounded-3xl p-6 flex items-center justify-between gap-4">
+                        <div>
+                            <h3 class="text-base font-extrabold dark:text-white text-slate-900">Team Activity History</h3>
+                            <p class="text-xs text-slate-400 mt-1">Live audit log synced across all team devices.</p>
+                        </div>
+                        <button id="clear-logs-btn" onclick="clearAuditLogs()" class="px-3.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/25 text-xs font-bold transition">
+                            Clear History
+                        </button>
+                    </div>
+                    <div id="audit-logs-container" class="glass-panel rounded-3xl overflow-hidden border dark:border-slate-800 border-slate-200"></div>
+                </section>
+
+                <!-- ========================================================= -->
+                <!-- VIEW 5: FIREBASE CLOUD & BACKUP                           -->
+                <!-- ========================================================= -->
+                <section id="view-firebase" class="hidden space-y-6">
+                    <div class="glass-panel rounded-3xl p-6 space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
                             <div>
-                                <label class="block text-xs font-semibold dark:text-slate-300 text-slate-700 mb-2">Firebase Configuration Object</label>
-                                <textarea id="firebase-config-textarea" rows="7" class="w-full dark:bg-obsidian-950 bg-slate-50 border dark:border-slate-700/90 border-slate-300 focus:border-indigo-500 rounded-2xl p-4 text-xs font-mono text-emerald-400 outline-none leading-relaxed"></textarea>
+                                <h3 class="text-base font-extrabold dark:text-white text-slate-900">Firebase Cloud Synchronization</h3>
+                                <p class="text-xs text-slate-400 mt-0.5">Connected to project <span class="font-mono text-indigo-400">y-creation-dashboard</span></p>
                             </div>
+                            <span id="fb-view-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Connected</span>
+                        </div>
 
-                            <div id="fb-test-result" class="hidden rounded-2xl p-3.5 text-xs font-semibold border"></div>
+                        <div class="flex items-center gap-2 dark:bg-obsidian-950 bg-slate-100 p-1.5 rounded-2xl border dark:border-slate-800 border-slate-200">
+                            <button type="button" id="fb-tab-connect" onclick="switchFirebaseTab('connect')" class="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold bg-indigo-600 text-white transition flex items-center justify-center gap-2">
+                                <i data-lucide="plug" class="w-3.5 h-3.5"></i>
+                                <span>1. Firebase Config & Backup</span>
+                            </button>
+                            <button type="button" id="fb-tab-guide" onclick="switchFirebaseTab('guide')" class="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold text-slate-400 hover:text-indigo-400 transition flex items-center justify-center gap-2">
+                                <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                                <span>2. Firestore Rules</span>
+                            </button>
+                        </div>
 
-                            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <button type="button" onclick="testFirebaseConnection()" class="px-4 py-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-400 border border-cyan-500/30 text-xs font-bold transition flex items-center gap-1.5">
-                                        <i data-lucide="activity" class="w-4 h-4"></i>
-                                        <span>Test Connection</span>
-                                    </button>
-                                    <button type="button" id="fb-disconnect-btn" onclick="disconnectFirebase()" class="hidden px-4 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 text-xs font-bold transition">
-                                        Disconnect
-                                    </button>
+                        <div id="fb-panel-connect" class="space-y-4">
+                            <form onsubmit="saveFirebaseConfig(event)" class="space-y-4">
+                                <div>
+                                    <label class="block text-xs font-semibold dark:text-slate-300 text-slate-700 mb-1.5">firebaseConfig Object</label>
+                                    <textarea id="firebase-config-textarea" rows="6" class="w-full dark:bg-obsidian-950 bg-slate-50 border dark:border-slate-700 border-slate-300 rounded-2xl p-4 text-xs font-mono dark:text-emerald-300 text-slate-800 outline-none"></textarea>
                                 </div>
-                                <button type="submit" class="px-6 py-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-amber-600/20 transition flex items-center gap-2 ml-auto">
-                                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-                                    <span>Save & Connect</span>
-                                </button>
-                            </div>
-                        </form>
-                    </div>
+                                <div id="fb-test-result" class="hidden"></div>
+                                <div class="flex flex-wrap items-center justify-between gap-3">
+                                    <div class="flex flex-wrap gap-2">
+                                        <button type="button" onclick="testFirebaseConnection()" class="px-4 py-2.5 rounded-xl bg-cyan-600/15 hover:bg-cyan-600/25 text-cyan-400 border border-cyan-500/30 text-xs font-bold transition">Test Connection</button>
+                                        <button type="submit" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">Save & Connect</button>
+                                        <button type="button" id="fb-disconnect-btn" onclick="disconnectFirebase()" class="px-4 py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-bold transition">Disconnect</button>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <button type="button" onclick="exportBackupJSON()" class="px-3.5 py-2.5 rounded-xl dark:bg-obsidian-800 bg-slate-100 text-xs font-bold flex items-center gap-1.5">
+                                            <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-400"></i>
+                                            <span>Export JSON</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
 
-                    <div id="fb-panel-guide" class="hidden space-y-4">
-                        <div class="dark:bg-obsidian-950 bg-slate-900 border dark:border-slate-800 border-slate-700 rounded-2xl p-4 space-y-3">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="text-xs font-bold text-amber-400 flex items-center gap-1.5">
-                                    <i data-lucide="shield-check" class="w-4 h-4"></i>
-                                    <span>Firestore Security Rules (Paste in Firebase Console &rarr; Rules)</span>
-                                </span>
-                                <button type="button" onclick="copyFirestoreRules()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition flex items-center gap-1.5">
+                        <div id="fb-panel-guide" class="hidden space-y-4">
+                            <div class="flex items-center justify-between">
+                                <p class="text-xs text-slate-400">Paste these rules in Firebase Console &rarr; Firestore Database &rarr; Rules and click Publish:</p>
+                                <button type="button" onclick="copyFirestoreRules()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5">
                                     <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                                    <span id="copy-rules-label">Copy Rules</span>
+                                    <span>Copy Rules</span>
                                 </button>
                             </div>
-                            <pre id="firestore-rules-code" class="text-xs font-mono text-emerald-300 overflow-x-auto leading-relaxed select-all">rules_version = '2';
+                            <pre id="firestore-rules-code" class="dark:bg-obsidian-950 bg-slate-900 border border-slate-800 rounded-2xl p-4 text-xs font-mono text-emerald-300 overflow-x-auto">rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /managed_projects/{projectId} {
@@ -679,136 +529,199 @@ service cloud.firestore {
 }</pre>
                         </div>
                     </div>
-                </div>
-
-                <!-- JSON Backup & Restore -->
-                <div class="glass-panel rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div>
-                        <h3 class="text-base sm:text-lg font-extrabold dark:text-white text-slate-900 flex items-center gap-2">
-                            <i data-lucide="database-backup" class="w-5 h-5 text-indigo-400"></i>
-                            <span>Backup & Restore (JSON)</span>
-                        </h3>
-                        <p class="text-xs text-slate-400 mt-1">Export or restore all client records, support team accounts, and activity logs.</p>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-                        <button onclick="exportBackupJson()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition flex items-center gap-2">
-                            <i data-lucide="download" class="w-4 h-4"></i>
-                            <span>Export Backup</span>
-                        </button>
-                        <label class="px-4 py-2.5 rounded-xl dark:bg-obsidian-800 bg-slate-100 hover:bg-indigo-500/15 dark:text-slate-200 text-slate-800 border dark:border-slate-700 border-slate-300 text-xs font-bold transition flex items-center gap-2 cursor-pointer">
-                            <i data-lucide="upload" class="w-4 h-4 text-emerald-400"></i>
-                            <span>Import Backup</span>
-                            <input type="file" accept=".json" onchange="importBackupJson(event)" class="hidden">
-                        </label>
-                    </div>
-                </div>
+                </section>
             </main>
         </div>
     </div>
 
     <!-- ===================================================================== -->
-    <!-- MODAL 1: ADD / EDIT CLIENT WEBSITE (WITH CLIENT PHONE & SUPPORT)      -->
+    <!-- MODAL 1: ADD / EDIT CLIENT WEBSITE                                    -->
     <!-- ===================================================================== -->
-    <div id="project-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md overflow-y-auto">
-        <div class="glass-panel rounded-3xl w-full max-w-2xl overflow-hidden shadow-2xl border dark:border-slate-700/80 border-slate-200 my-auto">
-            <div class="px-6 py-4 dark:bg-obsidian-900 bg-slate-100 border-b dark:border-slate-800 border-slate-200 flex items-center justify-between">
-                <h3 id="project-modal-title" class="text-base sm:text-lg font-extrabold dark:text-white text-slate-900">Add Client Website</h3>
-                <button onclick="closeModal('project-modal')" class="w-8 h-8 rounded-lg dark:bg-slate-800 bg-slate-200 hover:bg-rose-500/20 hover:text-rose-400 text-slate-400 flex items-center justify-center transition">
+    <div id="project-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div class="glass-panel rounded-3xl w-full max-w-2xl overflow-hidden shadow-2xl border dark:border-slate-700/80 border-slate-200 max-h-[92vh] flex flex-col">
+            <div class="px-6 py-4 dark:bg-obsidian-900 bg-slate-100 border-b dark:border-slate-800 border-slate-200 flex items-center justify-between shrink-0">
+                <h3 id="project-modal-title" class="text-base font-extrabold dark:text-white text-slate-900">Add Client Website</h3>
+                <button onclick="closeModal('project-modal')" class="w-8 h-8 rounded-lg dark:bg-slate-800 bg-slate-200 text-slate-400 hover:text-rose-400 flex items-center justify-center">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
-
-            <form onsubmit="handleSaveProject(event)" class="p-6 space-y-4">
+            <form onsubmit="handleSaveProject(event)" class="p-6 space-y-4 overflow-y-auto">
                 <input type="hidden" id="edit-project-docid">
-
-                <!-- Website & Client Info -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-semibold dark:text-slate-300 text-slate-700 mb-1.5">Website / Project Name *</label>
-                        <input type="text" id="proj-name" required placeholder="e.g. Al-Noor Medical Center" oninput="autoGenerateProjectSlug(this.value)" class="w-full dark:bg-obsidian-950 bg-slate-50 border dark:border-slate-700 border-slate-300 focus:border-indigo-500 rounded-xl px-4 py-2.5 text-sm dark:text-white text-slate-900 outline-none">
+                        <input type="text" id="proj-name" oninput="autoGenerateProjectSlug(this.value)" required placeholder="e.g. Nile Dental Clinic" class="w-full dark:bg-obsidian-950 bg-slate-50 border dark:border-slate-700 border-slate-300 rounded-xl px-4 py-2.5 text-sm dark:text-white text-slate-900 outline-none">
                     </div>
+                    <div>
+                        <label class="block text-xs font-semibold dark:text-slate-300 text-slate-700 mb-1.5">Website Domain / URL *</label>
+                        <input type="text" id="proj-url" required placeholder="e.g. niledental.com" class="w-full dark:bg-obsidian-950 bg-slate-50 border dark:border-slate-700 border-slate-300 rounded-xl px-4 py-2.5 text-sm font-mono dark:text-white text-slate-900 outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-semibold dark:text-slate-300 text-slate-700 mb-1.5">Client Name *</label>
-                        <input type="text" id="proj-client" required placeholder="e.g. Dr. Ahmed Hassan" class="w-full dark:bg-obsidian-950 bg-slate-50 border dark:border-slate-700 border-slate-300 focus:border-indigo-500 rounded-xl px-4 py-2.5 text-sm dark:text-white text-slate-900 outline-none">
+                        <input type="text" id="proj-client" required placeholder="e.g. Dr. Ahmed Hassan" class="w-full dark:bg-obsidian-950 bg-slate-50 border dark:border-slate-700 border-slate-300 rounded-xl px-4 py-2.5 text-sm dark:text-white text-slate-900 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold dark:text-slate-300 text-slate-700 mb-1.5">Client Phone Number (For Support Calls/WhatsApp) *</label>
+                        <input type="tel" id="proj-client-phone" required placeholder="e.g. 01012345678" class="w-full dark:bg-obsidian-950 bg-slate-50 border dark:border-slate-700 border-slate-300 rounded-xl px-4 py-2.5 text-sm font-mono dark:text-white text-slate-900 outline-none">
                     </div>
                 </div>
 
-                <!-- Client Phone & Website URL -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                        <label class="block text-xs font-semibold dark:text-slate-300 text-slate-700 mb-1.5">Client Phone Number (for Support) *</label>
-                        <div class="relative">
-                            <i data-lucide="phone" class="w-4 h-4 text-emerald-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                            <input type="tel" id="proj-client-phone" required placeholder="+20 100 123 4567" class="w-full dark:bg-obsidian-950 bg-slate-50 border dark:border-slate-700 border-slate-300 focus:border-indigo-500 rounded-xl pl-10 pr-4 py-2.5 text-sm font-mono dark:text-white text-slate-900 outline-none">
-                        </div>
+                        <label class="block text-xs font-semibold dark:text-slate-300 text-slate-700 mb-1.5">System ID (Slug) *</label>
+                        <input type="text" id="proj-slug" required placeholder="nile-dental" class="w-full dark:bg-obsidian-950 bg-slate-50 border dark:border-slate-700 border-slate-300 rounded-xl px-4 py-2.5 text-xs font-mono dark:text-indigo-300 text-indigo-700 outline-none">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold dark:text-slate-300 text-slate-700 mb-1.5">Website Link (Domain) *</label>
-                        <input type="text" id="proj-url" required placeholder="alnoor-clinic.com" class="w-full dark:bg-obsidian-950 bg-slate-50 border dark:border-slate-700 border-slate-300 focus:border-indigo-500 rounded-xl px-4 py-2.5 text-sm dark:text-white text-slate-900 outline-none">
-                    </div>
-                </div>
-
-                <!-- Hidden/Auto Project ID (Simple & clean for non-tech team) -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-semibold dark:text-slate-300 text-slate-700 mb-1.5">System ID (Auto-generated)</label>
-                        <input type="text" id="proj-slug" required placeholder="alnoor-medical" class="w-full dark:bg-obsidian-950 bg-slate-50 border dark:border-slate-700 border-slate-300 focus:border-indigo-500 rounded-xl px-4 py-2.5 text-sm font-mono text-indigo-400 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold dark:text-slate-300 text-slate-700 mb-1.5">Y Creations Support WhatsApp</label>
-                        <input type="text" id="proj-whatsapp" placeholder="+201000000000" class="w-full dark:bg-obsidian-950 bg-slate-50 border dark:border-slate-700 border-slate-300 focus:border-indigo-500 rounded-xl px-4 py-2.5 text-sm dark:text-white text-slate-900 outline-none">
-                    </div>
-                </div>
-
-                <!-- Subscription & Billing Section -->
-                <div class="dark:bg-obsidian-950/90 bg-slate-100 border dark:border-slate-800 border-slate-200 rounded-2xl p-4 space-y-3">
-                    <p class="text-xs font-bold text-amber-400 flex items-center gap-1.5">
-                        <i data-lucide="credit-card" class="w-4 h-4"></i>
-                        <span>Subscription & Auto-Pause Settings (Optional)</span>
-                    </p>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div>
-                            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Subscription Amount</label>
-                            <input type="number" id="proj-sub-price" min="0" step="any" placeholder="0.00" class="w-full dark:bg-obsidian-900 bg-white border dark:border-slate-700 border-slate-300 rounded-xl px-3 py-2 text-xs dark:text-white text-slate-900 outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Currency</label>
-                            <select id="proj-sub-currency" class="w-full dark:bg-obsidian-900 bg-white border dark:border-slate-700 border-slate-300 rounded-xl px-3 py-2 text-xs dark:text-white text-slate-900 outline-none">
-                                <option value="EGP">EGP (Egyptian Pound)</option>
-                                <option value="USD">USD (US Dollar)</option>
-                                <option value="SAR">SAR (Saudi Riyal)</option>
+                        <label class="block text-xs font-semibold dark:text-slate-300 text-slate-700 mb-1.5">Subscription Fee</label>
+                        <div class="flex gap-1.5">
+                            <input type="number" id="proj-sub-price" placeholder="1500" class="w-full dark:bg-obsidian-950 bg-slate-50 border dark:border-slate-700 border-slate-300 rounded-xl px-3 py-2.5 text-sm dark:text-white text-slate-900 outline-none">
+                            <select id="proj-sub-currency" class="dark:bg-obsidian-950 bg-slate-50 border dark:border-slate-700 border-slate-300 rounded-xl px-2 text-xs font-bold dark:text-white text-slate-900">
+                                <option value="EGP">EGP</option>
+                                <option value="USD">USD</option>
                             </select>
                         </div>
-                        <div>
-                            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Renewal Due Date</label>
-                            <input type="date" id="proj-sub-due" class="w-full dark:bg-obsidian-900 bg-white border dark:border-slate-700 border-slate-300 rounded-xl px-3 py-2 text-xs dark:text-white text-slate-900 outline-none">
-                        </div>
                     </div>
-                    <label class="flex items-center gap-2 cursor-pointer text-xs dark:text-slate-300 text-slate-700 pt-1">
-                        <input type="checkbox" id="proj-auto-kill" class="w-4 h-4 accent-rose-600 rounded">
-                        <span>Automatically pause website if subscription passes due date</span>
-                    </label>
+                    <div>
+                        <label class="block text-xs font-semibold dark:text-slate-300 text-slate-700 mb-1.5">Renewal Due Date</label>
+                        <input type="date" id="proj-sub-due" class="w-full dark:bg-obsidian-950 bg-slate-50 border dark:border-slate-700 border-slate-300 rounded-xl px-3 py-2.5 text-xs dark:text-white text-slate-900 outline-none">
+                    </div>
                 </div>
 
-                <!-- Pause Reason & Visitor Message -->
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <label class="flex items-center justify-between p-3.5 rounded-2xl dark:bg-obsidian-950 bg-slate-100 border dark:border-slate-800 border-slate-200 cursor-pointer">
                     <div>
-                        <label class="block text-xs font-semibold dark:text-slate-300 text-slate-700 mb-1.5">Pause Reason</label>
-                        <select id="proj-reason-preset" onchange="applyModalReasonPreset(this.value)" class="w-full dark:bg-obsidian-950 bg-slate-50 border dark:border-slate-700 border-slate-300 focus:border-indigo-500 rounded-xl px-3.5 py-2.5 text-sm dark:text-white text-slate-900 outline-none">
+                        <span class="block text-xs font-bold dark:text-white text-slate-900">Auto-Pause on Subscription Expiration</span>
+                        <span class="block text-[11px] text-slate-400">Automatically pause the website if the renewal due date passes</span>
+                    </div>
+                    <input type="checkbox" id="proj-auto-kill" class="w-4 h-4 accent-rose-600 rounded">
+                </label>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold dark:text-slate-300 text-slate-700 mb-1.5">Pause Reason Template</label>
+                        <select id="proj-reason-preset" onchange="applyModalReasonPreset(this.value)" class="w-full dark:bg-obsidian-950 bg-slate-50 border dark:border-slate-700 border-slate-300 rounded-xl px-4 py-2.5 text-xs dark:text-white text-slate-900 outline-none">
                             <option value="Scheduled Maintenance">Scheduled Maintenance</option>
                             <option value="Subscription Expired">Subscription Expired</option>
                             <option value="Policy Suspension">Policy Suspension</option>
                         </select>
                     </div>
-                    <div class="sm:col-span-2">
-                        <label class="block text-xs font-semibold dark:text-slate-300 text-slate-700 mb-1.5">Message Shown When Paused</label>
-                        <input type="text" id="proj-message" value="This website is temporarily paused for scheduled maintenance. Please contact Y Creations support." class="w-full dark:bg-obsidian-950 bg-slate-50 border dark:border-slate-700 border-slate-300 focus:border-indigo-500 rounded-xl px-4 py-2.5 text-sm dark:text-white text-slate-900 outline-none">
+                    <div>
+                        <label class="block text-xs font-semibold dark:text-slate-300 text-slate-700 mb-1.5">Support WhatsApp (Shown on Pause Screen)</label>
+                        <input type="text" id="proj-whatsapp" placeholder="e.g. 201012345678" class="w-full dark:bg-obsidian-950 bg-slate-50 border dark:border-slate-700 border-slate-300 rounded-xl px-4 py-2.5 text-xs font-mono dark:text-white text-slate-900 outline-none">
                     </div>
                 </div>
 
-                <div class="pt-2 flex items-center justify-end gap-3">
-                    <button type="button" onclick="closeModal('project-modal')" class="px-4 py-2.5 rounded-xl dark:bg-slate-800 bg-slate-200 dark:text-slate-300 text-slate-700 text-xs font-semibold transition">Cancel</button>
-                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-indigo-600/25 transition">Save Client Website</button>
+                <div>
+                    <label class="block text-xs font-semibold dark:text-slate-300 text-slate-700 mb-1.5">Visitor Pause Screen Message</label>
+                    <textarea id="proj-message" rows="2" class="w-full dark:bg-obsidian-950 bg-slate-50 border dark:border-slate-700 border-slate-300 rounded-xl p-3 text-xs dark:text-white text-slate-900 outline-none"></textarea>
+                </div>
+
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('project-modal')" class="px-4 py-2.5 rounded-xl dark:bg-slate-800 bg-slate-200 text-xs font-semibold">Cancel</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">Save Client Website</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: TOP NOTICE BAR                                               -->
+    <!-- ===================================================================== -->
+    <div id="banner-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div class="glass-panel rounded-3xl w-full max-w-lg overflow-hidden shadow-2xl border dark:border-slate-700/80 border-slate-200">
+            <div class="px-6 py-4 dark:bg-obsidian-900 bg-slate-100 border-b dark:border-slate-800 border-slate-200 flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-extrabold dark:text-white text-slate-900">Top Announcement Bar</h3>
+                    <p id="banner-project-name" class="text-xs text-violet-400 font-semibold mt-0.5"></p>
+                </div>
+                <button onclick="closeModal('banner-modal')" class="w-8 h-8 rounded-lg dark:bg-slate-800 bg-slate-200 text-slate-400 hover:text-rose-400 flex items-center justify-center">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <form onsubmit="handleSaveBanner(event)" class="p-6 space-y-4">
+                <input type="hidden" id="banner-project-docid">
+                <label class="flex items-center justify-between p-3.5 rounded-2xl dark:bg-obsidian-950 bg-slate-100 border dark:border-slate-800 border-slate-200 cursor-pointer">
+                    <span class="text-xs font-bold dark:text-white text-slate-900">Show Notice Bar at Top of Website</span>
+                    <input type="checkbox" id="banner-enabled" class="w-4 h-4 accent-violet-600 rounded">
+                </label>
+                <div>
+                    <label class="block text-xs font-semibold dark:text-slate-300 text-slate-700 mb-1.5">Bar Color Theme</label>
+                    <select id="banner-style" class="w-full dark:bg-obsidian-950 bg-slate-50 border dark:border-slate-700 border-slate-300 rounded-xl px-4 py-2.5 text-sm dark:text-white text-slate-900 outline-none">
+                        <option value="info">Indigo (General Info)</option>
+                        <option value="warning">Amber (Maintenance Notice)</option>
+                        <option value="urgent">Rose (Urgent Alert)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold dark:text-slate-300 text-slate-700 mb-1.5">Announcement Message</label>
+                    <textarea id="banner-text" rows="3" placeholder="e.g. Scheduled maintenance tonight from 12:00 AM to 2:00 AM." class="w-full dark:bg-obsidian-950 bg-slate-50 border dark:border-slate-700 border-slate-300 rounded-xl p-3.5 text-sm dark:text-white text-slate-900 outline-none"></textarea>
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('banner-modal')" class="px-4 py-2.5 rounded-xl dark:bg-slate-800 bg-slate-200 text-xs font-semibold">Cancel</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold">Save Notice Bar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: ADD / EDIT SUPPORT STAFF (SUB-ADMIN)                         -->
+    <!-- ===================================================================== -->
+    <div id="subadmin-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div class="glass-panel rounded-3xl w-full max-w-lg overflow-hidden shadow-2xl border dark:border-slate-700/80 border-slate-200">
+            <div class="px-6 py-4 dark:bg-obsidian-900 bg-slate-100 border-b dark:border-slate-800 border-slate-200 flex items-center justify-between">
+                <h3 id="subadmin-modal-title" class="text-base font-extrabold dark:text-white text-slate-900">Add Support Team Member</h3>
+                <button onclick="closeModal('subadmin-modal')" class="w-8 h-8 rounded-lg dark:bg-slate-800 bg-slate-200 text-slate-400 hover:text-rose-400 flex items-center justify-center">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <form onsubmit="handleSaveSubAdmin(event)" class="p-6 space-y-4">
+                <input type="hidden" id="edit-subadmin-id">
+                <div>
+                    <label class="block text-xs font-semibold dark:text-slate-300 text-slate-700 mb-1.5">Staff Full Name *</label>
+                    <input type="text" id="sub-name" required placeholder="e.g. Sara Mahmoud" class="w-full dark:bg-obsidian-950 bg-slate-50 border dark:border-slate-700 border-slate-300 rounded-xl px-4 py-2.5 text-sm dark:text-white text-slate-900 outline-none">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold dark:text-slate-300 text-slate-700 mb-1.5">Email or Username *</label>
+                        <input type="text" id="sub-email" required placeholder="sara@ycreations.com" class="w-full dark:bg-obsidian-950 bg-slate-50 border dark:border-slate-700 border-slate-300 rounded-xl px-4 py-2.5 text-sm dark:text-white text-slate-900 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold dark:text-slate-300 text-slate-700 mb-1.5">Password *</label>
+                        <input type="text" id="sub-password" required minlength="4" placeholder="••••••••" class="w-full dark:bg-obsidian-950 bg-slate-50 border dark:border-slate-700 border-slate-300 rounded-xl px-4 py-2.5 text-sm dark:text-white text-slate-900 outline-none">
+                    </div>
+                </div>
+                <label class="flex items-center justify-between p-3.5 rounded-2xl dark:bg-obsidian-950 bg-slate-100 border dark:border-slate-800 border-slate-200 cursor-pointer">
+                    <div>
+                        <span class="block text-xs font-bold dark:text-white text-slate-900">Account Active Status</span>
+                        <span class="block text-[11px] text-slate-400">Turn off to suspend this Sub-Admin from signing in</span>
+                    </div>
+                    <input type="checkbox" id="sub-active" checked class="w-4 h-4 accent-emerald-600 rounded">
+                </label>
+                <div class="dark:bg-obsidian-950 bg-slate-100 rounded-2xl p-4 border dark:border-slate-800 border-slate-200 space-y-2.5">
+                    <p class="text-xs font-bold text-cyan-400">Allowed Support Permissions</p>
+                    <label class="flex items-center gap-2.5 text-xs dark:text-slate-300 text-slate-700 cursor-pointer">
+                        <input type="checkbox" id="perm-toggle" checked class="w-4 h-4 accent-indigo-600 rounded">
+                        <span>Turn On / Pause Client Websites</span>
+                    </label>
+                    <label class="flex items-center gap-2.5 text-xs dark:text-slate-300 text-slate-700 cursor-pointer">
+                        <input type="checkbox" id="perm-add" checked class="w-4 h-4 accent-indigo-600 rounded">
+                        <span>Add New Client Websites</span>
+                    </label>
+                    <label class="flex items-center gap-2.5 text-xs dark:text-slate-300 text-slate-700 cursor-pointer">
+                        <input type="checkbox" id="perm-edit" checked class="w-4 h-4 accent-indigo-600 rounded">
+                        <span>Edit Client Info & Top Notice Bar</span>
+                    </label>
+                    <label class="flex items-center gap-2.5 text-xs dark:text-slate-300 text-slate-700 cursor-pointer">
+                        <input type="checkbox" id="perm-sdk" class="w-4 h-4 accent-indigo-600 rounded">
+                        <span>View & Copy Website Setup Script</span>
+                    </label>
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('subadmin-modal')" class="px-4 py-2.5 rounded-xl dark:bg-slate-800 bg-slate-200 text-xs font-semibold">Cancel</button>
+                    <button type="submit" id="subadmin-submit-btn" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">Save Support Account</button>
                 </div>
             </form>
         </div>
@@ -2471,15 +2384,48 @@ service cloud.firestore {
                     viewBadge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30';
                     viewBadge.textContent = 'Disconnected';
                 }
-                if (disconnectBtn) disconnectBtn.classList.toggle('hidden', !fbConfig);
+                if (disconnectBtn) disconnectBtn.classList.add('hidden');
             }
         }
 
-        window.exportBackupJson = function() {
-            if (!isAdmin()) return;
+        window.setProjectFilter = function(filter) {
+            currentFilter = filter;
+            ['all', 'active', 'paused', 'due'].forEach(f => {
+                const btn = document.getElementById(`filter-btn-${f}`);
+                if (btn) {
+                    btn.className = f === filter
+                        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition'
+                        : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-indigo-400 transition';
+                }
+            });
+            renderProjects();
+        };
+
+        async function recordAuditLog(action, details) {
+            const entry = {
+                id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                action,
+                details,
+                actor: currentUser ? currentUser.name : 'System',
+                role: currentUser ? (currentUser.role === 'admin' ? 'Admin' : 'Sub-Admin') : 'System',
+                timestamp: Date.now()
+            };
+            auditLogs.unshift(entry);
+            if (auditLogs.length > 150) auditLogs = auditLogs.slice(0, 150);
+            if (currentView === 'logs') renderAuditLogs();
+            const countBadge = document.getElementById('sidebar-logs-count');
+            if (countBadge) countBadge.textContent = auditLogs.length;
+
+            if (isFirebaseConnected && firestoreDb) {
+                try {
+                    await setDoc(doc(firestoreDb, 'audit_logs', entry.id), entry);
+                } catch (_) {}
+            }
+        }
+
+        window.exportBackupJSON = function() {
             const backup = {
                 exportedAt: new Date().toISOString(),
-                brand: 'Y Creations',
                 projects,
                 users,
                 auditLogs
@@ -2491,135 +2437,129 @@ service cloud.firestore {
             a.download = `y-creations-backup-${new Date().toISOString().slice(0, 10)}.json`;
             a.click();
             URL.revokeObjectURL(url);
-            recordAuditLog('Exported JSON Backup', 'Admin exported full workspace backup');
-            showToast('Backup file downloaded', 'success');
+            showToast('Backup JSON exported', 'success');
         };
 
-        window.importBackupJson = function(e) {
+        window.openSubAdminModal = function(userId = null) {
             if (!isAdmin()) return;
-            const file = e.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = async (ev) => {
-                try {
-                    const data = JSON.parse(ev.target.result);
-                    if (Array.isArray(data.projects)) {
-                        projects = data.projects;
-                        saveLocalProjects();
-                        if (isFirebaseConnected && firestoreDb) {
-                            for (const p of projects) {
-                                await setDoc(doc(firestoreDb, 'managed_projects', p.docId), p);
-                            }
-                        }
-                    }
-                    if (Array.isArray(data.users) && data.users.length > 0) {
-                        users = data.users;
-                        saveLocalUsers();
-                    }
-                    if (Array.isArray(data.auditLogs)) {
-                        auditLogs = data.auditLogs;
-                        saveLocalLogs();
-                    }
-                    renderAllViews();
-                    showToast('Backup restored successfully', 'success');
-                } catch (_) {
-                    showToast('Invalid JSON backup file.', 'error');
-                }
-            };
-            reader.readAsText(file);
-            e.target.value = '';
-        };
+            const titleEl = document.getElementById('subadmin-modal-title');
+            const submitBtn = document.getElementById('subadmin-submit-btn');
 
-        // =====================================================================
-        // ACTIVITY HISTORY (AUDIT LOG - SYNCED WITH FIREBASE)
-        // =====================================================================
-        function recordAuditLog(action, details) {
-            const entry = {
-                id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-                action,
-                details,
-                actor: currentUser ? currentUser.name : 'System',
-                role: currentUser ? (currentUser.role === 'admin' ? 'Admin' : 'Support') : 'System',
-                timestamp: Date.now()
-            };
-            auditLogs.unshift(entry);
-            if (auditLogs.length > 150) auditLogs = auditLogs.slice(0, 150);
-            saveLocalLogs();
-            const countBadge = document.getElementById('sidebar-logs-count');
-            if (countBadge) countBadge.textContent = auditLogs.length;
-
-            if (isFirebaseConnected && firestoreDb) {
-                setDoc(doc(firestoreDb, 'audit_logs', entry.id), entry).catch(() => {});
+            if (userId) {
+                const target = users.find(u => u.id === userId && u.role !== 'admin');
+                if (!target) return;
+                titleEl.textContent = 'Edit Sub-Admin & Permissions';
+                submitBtn.textContent = 'Save Changes';
+                document.getElementById('edit-subadmin-id').value = target.id;
+                document.getElementById('sub-name').value = target.name || '';
+                document.getElementById('sub-email').value = target.email || '';
+                document.getElementById('sub-password').value = target.password || '';
+                document.getElementById('sub-active').checked = target.active !== false;
+                const perms = target.permissions || {};
+                document.getElementById('perm-toggle').checked = Boolean(perms.toggleStatus);
+                document.getElementById('perm-add').checked = Boolean(perms.addProject);
+                document.getElementById('perm-edit').checked = Boolean(perms.editProject);
+                document.getElementById('perm-sdk').checked = Boolean(perms.viewSdk);
+            } else {
+                titleEl.textContent = 'Add Support Team Member';
+                submitBtn.textContent = 'Create Support Account';
+                document.getElementById('edit-subadmin-id').value = '';
+                document.getElementById('sub-name').value = '';
+                document.getElementById('sub-email').value = '';
+                document.getElementById('sub-password').value = '';
+                document.getElementById('sub-active').checked = true;
+                document.getElementById('perm-toggle').checked = true;
+                document.getElementById('perm-add').checked = true;
+                document.getElementById('perm-edit').checked = true;
+                document.getElementById('perm-sdk').checked = false;
             }
-        }
-
-        // =====================================================================
-        // PROJECT FILTER & SUPPORT TEAM (SUB-ADMIN) MANAGEMENT
-        // =====================================================================
-        window.setProjectFilter = function(filter) {
-            currentFilter = filter;
-            ['all', 'active', 'paused', 'due'].forEach(f => {
-                const btn = document.getElementById(`filter-btn-${f}`);
-                if (!btn) return;
-                btn.className = f === filter
-                    ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition'
-                    : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-indigo-400 transition';
-            });
-            renderProjects();
-        };
-
-        window.openSubAdminModal = function() {
-            if (!isAdmin()) return;
-            document.getElementById('sub-name').value = '';
-            document.getElementById('sub-email').value = '';
-            document.getElementById('sub-password').value = '';
-            document.getElementById('perm-toggle').checked = true;
-            document.getElementById('perm-add').checked = true;
-            document.getElementById('perm-edit').checked = true;
-            document.getElementById('perm-sdk').checked = false;
             openModal('subadmin-modal');
         };
 
-        window.handleCreateSubAdmin = async function(e) {
+        window.handleSaveSubAdmin = async function(e) {
             e.preventDefault();
             if (!isAdmin()) return;
 
+            const editingId = document.getElementById('edit-subadmin-id').value;
             const name = document.getElementById('sub-name').value.trim();
             const email = document.getElementById('sub-email').value.trim().toLowerCase();
             const password = document.getElementById('sub-password').value;
+            const active = document.getElementById('sub-active').checked;
+            const permissions = {
+                toggleStatus: document.getElementById('perm-toggle').checked,
+                addProject: document.getElementById('perm-add').checked,
+                editProject: document.getElementById('perm-edit').checked,
+                viewSdk: document.getElementById('perm-sdk').checked
+            };
 
-            if (users.some(u => u.email.toLowerCase() === email)) {
-                showToast('A team member with this email/username already exists.', 'error');
+            const duplicate = users.find(u => u.email.toLowerCase() === email && u.id !== editingId);
+            if (duplicate) {
+                showToast('Another team member already uses this email/username.', 'error');
                 return;
             }
 
-            const newSub = {
-                id: 'sub_' + Date.now(),
-                name,
-                email,
-                password,
-                role: 'sub_admin',
-                active: true,
-                permissions: {
-                    toggleStatus: document.getElementById('perm-toggle').checked,
-                    addProject: document.getElementById('perm-add').checked,
-                    editProject: document.getElementById('perm-edit').checked,
-                    viewSdk: document.getElementById('perm-sdk').checked
-                },
-                createdAt: Date.now()
-            };
+            if (editingId) {
+                const target = users.find(u => u.id === editingId && u.role !== 'admin');
+                if (!target) return;
+                const updatedSub = {
+                    ...target,
+                    name,
+                    email,
+                    password,
+                    active,
+                    permissions,
+                    updatedAt: Date.now()
+                };
 
-            users.push(newSub);
-            saveLocalUsers();
+                if (isFirebaseConnected && firestoreDb) {
+                    try {
+                        await setDoc(doc(firestoreDb, 'admin_users', editingId), updatedSub);
+                    } catch (err) {
+                        showToast(`Firebase Error: ${err.message}`, 'error');
+                        return;
+                    }
+                } else {
+                    showToast('Not connected to Firebase! Please sync first.', 'error');
+                    return;
+                }
 
-            if (isFirebaseConnected && firestoreDb) {
-                try { await setDoc(doc(firestoreDb, 'admin_users', newSub.id), newSub); } catch (_) {}
+                const idx = users.findIndex(u => u.id === editingId);
+                if (idx !== -1) users[idx] = updatedSub;
+
+                recordAuditLog('Updated Sub-Admin', `Admin ${currentUser.name} updated "${name}" (${active ? 'Active' : 'Suspended'})`);
+                closeModal('subadmin-modal');
+                renderTeamList();
+                showToast(`Updated Sub-Admin "${name}"`, 'success');
+            } else {
+                const newSub = {
+                    id: 'sub_' + Date.now(),
+                    name,
+                    email,
+                    password,
+                    role: 'sub_admin',
+                    active,
+                    permissions,
+                    createdAt: Date.now()
+                };
+
+                if (isFirebaseConnected && firestoreDb) {
+                    try {
+                        await setDoc(doc(firestoreDb, 'admin_users', newSub.id), newSub);
+                    } catch (err) {
+                        showToast(`Firebase Error: ${err.message}`, 'error');
+                        return;
+                    }
+                } else {
+                    showToast('Not connected to Firebase! Please sync first.', 'error');
+                    return;
+                }
+
+                users.push(newSub);
+                recordAuditLog('Added Support Member', `Admin ${currentUser.name} added "${name}" (${email})`);
+                closeModal('subadmin-modal');
+                renderTeamList();
+                showToast(`Support account created for "${name}"`, 'success');
             }
-
-            recordAuditLog('Added Support Member', `Admin ${currentUser.name} added "${name}" (${email})`);
-            closeModal('subadmin-modal');
-            renderTeamList();
-            showToast(`Support account created for "${name}"`, 'success');
         };
 
         function renderTeamList() {
@@ -2649,7 +2589,7 @@ service cloud.firestore {
                                 <div class="flex items-center gap-2">
                                     <h4 class="text-sm font-extrabold dark:text-white text-slate-900 truncate">${escapeHTML(u.name)}</h4>
                                     <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isRoot ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30' : 'bg-cyan-500/15 text-cyan-400 border border-cyan-500/30'}">
-                                        ${isRoot ? 'Admin' : 'Support'}
+                                        ${isRoot ? 'Admin' : 'Sub-Admin'}
                                     </span>
                                 </div>
                                 <p class="text-xs text-slate-400 font-mono truncate mt-0.5">${escapeHTML(u.email)}</p>
@@ -2657,19 +2597,26 @@ service cloud.firestore {
                         </div>
 
                         <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${u.active !== false ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}">
-                            ${u.active !== false ? 'Active' : 'Disabled'}
+                            ${u.active !== false ? 'Active' : 'Suspended'}
                         </span>
                     </div>
 
                     <div class="flex flex-wrap gap-1.5">${permChips}</div>
 
                     ${!isRoot ? `
-                    <div class="flex items-center justify-between pt-3 border-t dark:border-slate-800 border-slate-200">
-                        <button onclick="toggleSubAdminStatus('${escapeHTML(u.id)}')" class="px-3 py-1.5 rounded-xl text-xs font-bold ${u.active !== false ? 'bg-amber-500/15 text-amber-400 hover:bg-amber-500/25' : 'bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25'} transition">
-                            ${u.active !== false ? 'Disable Account' : 'Enable Account'}
-                        </button>
-                        <button onclick="deleteSubAdmin('${escapeHTML(u.id)}')" class="px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-bold transition">
-                            Remove
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t dark:border-slate-800 border-slate-200">
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="openSubAdminModal('${escapeHTML(u.id)}')" class="px-3 py-1.5 rounded-xl bg-indigo-600/15 hover:bg-indigo-600/25 text-indigo-400 border border-indigo-500/30 text-xs font-bold transition flex items-center gap-1.5">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                <span>Edit</span>
+                            </button>
+                            <button onclick="toggleSubAdminStatus('${escapeHTML(u.id)}')" class="px-3 py-1.5 rounded-xl text-xs font-bold ${u.active !== false ? 'bg-amber-500/15 text-amber-400 hover:bg-amber-500/25' : 'bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25'} transition">
+                                ${u.active !== false ? 'Suspend' : 'Activate'}
+                            </button>
+                        </div>
+                        <button onclick="deleteSubAdmin('${escapeHTML(u.id)}')" class="px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-bold transition flex items-center gap-1">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            <span>Delete</span>
                         </button>
                     </div>` : ''}
                 </div>
@@ -2682,25 +2629,50 @@ service cloud.firestore {
             if (!isAdmin()) return;
             const target = users.find(u => u.id === userId && u.role !== 'admin');
             if (!target) return;
-            target.active = target.active === false ? true : false;
-            saveLocalUsers();
+            const nextActive = target.active === false ? true : false;
             if (isFirebaseConnected && firestoreDb) {
-                try { await updateDoc(doc(firestoreDb, 'admin_users', userId), { active: target.active }); } catch (_) {}
+                try {
+                    await updateDoc(doc(firestoreDb, 'admin_users', userId), { active: nextActive });
+                } catch (err) {
+                    showToast(`Firebase Error: ${err.message}`, 'error');
+                    return;
+                }
+            } else {
+                showToast('Not connected to Firebase! Please sync first.', 'error');
+                return;
             }
-            recordAuditLog('Updated Staff Status', `${target.active ? 'Enabled' : 'Disabled'} account for "${target.name}"`);
+            target.active = nextActive;
+            recordAuditLog('Updated Staff Status', `${target.active ? 'Activated' : 'Suspended'} account for "${target.name}"`);
             renderTeamList();
-            showToast(`${target.name}'s account ${target.active ? 'enabled' : 'disabled'}`, 'success');
+            showToast(`${target.name}'s account ${target.active ? 'activated' : 'suspended'}`, 'success');
         };
 
+        let confirmDeleteSubId = null;
         window.deleteSubAdmin = async function(userId) {
             if (!isAdmin()) return;
             const target = users.find(u => u.id === userId && u.role !== 'admin');
             if (!target) return;
-            users = users.filter(u => u.id !== userId);
-            saveLocalUsers();
-            if (isFirebaseConnected && firestoreDb) {
-                try { await deleteDoc(doc(firestoreDb, 'admin_users', userId)); } catch (_) {}
+
+            if (confirmDeleteSubId !== userId) {
+                confirmDeleteSubId = userId;
+                showToast(`Click Delete again within 4 seconds to permanently remove "${target.name}"`, 'warning');
+                setTimeout(() => { if (confirmDeleteSubId === userId) confirmDeleteSubId = null; }, 4000);
+                return;
             }
+
+            confirmDeleteSubId = null;
+            if (isFirebaseConnected && firestoreDb) {
+                try {
+                    await deleteDoc(doc(firestoreDb, 'admin_users', userId));
+                } catch (err) {
+                    showToast(`Firebase Error: ${err.message}`, 'error');
+                    return;
+                }
+            } else {
+                showToast('Not connected to Firebase! Please sync first.', 'error');
+                return;
+            }
+            users = users.filter(u => u.id !== userId);
             recordAuditLog('Removed Support Member', `Admin removed support member "${target.name}"`);
             renderTeamList();
             showToast(`Removed support account "${target.name}"`, 'warning');
