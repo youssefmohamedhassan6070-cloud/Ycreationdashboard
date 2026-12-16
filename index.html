@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!DOCTYDOCTYPEPE html>
 <html lang="en" dir="ltr" class="dark">
 <head>
     <meta charset="UTF-8">
@@ -234,6 +234,11 @@
                         <span id="sidebar-project-count" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/20 text-indigo-300">0</span>
                     </button>
 
+                    <button id="nav-accounting" onclick="switchView('accounting')" class="nav-item w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-semibold text-slate-400 hover:text-indigo-400 hover:bg-slate-800/40 transition">
+                        <span class="flex items-center gap-2.5"><i data-lucide="wallet" class="w-4 h-4"></i><span>Accounting & Income</span></span>
+                        <span id="sidebar-paid-count" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-400">0</span>
+                    </button>
+
                     <button id="nav-team" onclick="switchView('team')" class="nav-item w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-semibold text-slate-400 hover:text-indigo-400 hover:bg-slate-800/40 transition">
                         <span class="flex items-center gap-2.5"><i data-lucide="users" class="w-4 h-4"></i><span>Sub-Admins & Team</span></span>
                     </button>
@@ -426,6 +431,92 @@
                         <div id="detail-header-actions" class="flex items-center gap-2"></div>
                     </div>
                     <div id="project-details-content" class="space-y-6"></div>
+                </section>
+
+                <!-- ========================================================= -->
+                <!-- VIEW 2.5: ACCOUNTING & MONTHLY REVENUE (ADMIN ONLY)       -->
+                <!-- ========================================================= -->
+                <section id="view-accounting" class="hidden space-y-6">
+                    <div class="glass-panel rounded-3xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h3 class="text-base font-extrabold dark:text-white text-slate-900">Monthly Revenue & Client Accounting</h3>
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">Admin Only</span>
+                            </div>
+                            <p id="accounting-month-label" class="text-xs text-slate-400 mt-1">Track collected subscription income, paid clients count, and pending balances.</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="month" id="accounting-month-picker" onchange="renderAccountingView()" class="dark:bg-obsidian-950 bg-slate-100 border dark:border-slate-700 border-slate-300 rounded-xl px-3.5 py-2 text-xs font-bold dark:text-white text-slate-900 outline-none focus:border-indigo-500">
+                        </div>
+                    </div>
+
+                    <!-- Revenue KPI Summary Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="glass-card rounded-2xl p-5 border-emerald-500/25">
+                            <div class="flex items-center justify-between">
+                                <p class="text-xs text-emerald-400 font-semibold">Collected Income (EGP)</p>
+                                <i data-lucide="banknote" class="w-4 h-4 text-emerald-400"></i>
+                            </div>
+                            <p id="acc-income-egp" class="text-2xl sm:text-3xl font-extrabold text-emerald-400 mt-2 font-mono">0 EGP</p>
+                            <p id="acc-income-egp-sub" class="text-[11px] text-slate-400 mt-1">0 paid clients this month</p>
+                        </div>
+
+                        <div class="glass-card rounded-2xl p-5 border-cyan-500/25">
+                            <div class="flex items-center justify-between">
+                                <p class="text-xs text-cyan-400 font-semibold">Collected Income (USD)</p>
+                                <i data-lucide="dollar-sign" class="w-4 h-4 text-cyan-400"></i>
+                            </div>
+                            <p id="acc-income-usd" class="text-2xl sm:text-3xl font-extrabold text-cyan-400 mt-2 font-mono">$0</p>
+                            <p id="acc-income-usd-sub" class="text-[11px] text-slate-400 mt-1">0 paid clients this month</p>
+                        </div>
+
+                        <div class="glass-card rounded-2xl p-5">
+                            <div class="flex items-center justify-between">
+                                <p class="text-xs text-indigo-400 font-semibold">Paid Clients (Selected Month)</p>
+                                <i data-lucide="user-check" class="w-4 h-4 text-indigo-400"></i>
+                            </div>
+                            <p id="acc-paid-clients" class="text-2xl sm:text-3xl font-extrabold dark:text-white text-slate-900 mt-2">0</p>
+                            <p id="acc-total-paid-alltime" class="text-[11px] text-slate-400 mt-1">Total paid across all time: 0</p>
+                        </div>
+
+                        <div class="glass-card rounded-2xl p-5">
+                            <div class="flex items-center justify-between">
+                                <p class="text-xs text-amber-400 font-semibold">Unpaid / Pending Balance</p>
+                                <i data-lucide="clock" class="w-4 h-4 text-amber-400"></i>
+                            </div>
+                            <p id="acc-unpaid-summary" class="text-lg sm:text-xl font-extrabold text-amber-400 mt-2 font-mono">0 EGP</p>
+                            <p id="acc-unpaid-clients" class="text-[11px] text-slate-400 mt-1">0 clients pending payment</p>
+                        </div>
+                    </div>
+
+                    <!-- Detailed Client Payment Ledger -->
+                    <div class="glass-panel rounded-3xl overflow-hidden border dark:border-slate-800 border-slate-200">
+                        <div class="px-6 py-4 border-b dark:border-slate-800 border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h4 class="text-sm font-extrabold dark:text-white text-slate-900">Client Payment Breakdown</h4>
+                                <p class="text-xs text-slate-400">Shows each client, subscription amount, payment date, and status.</p>
+                            </div>
+                            <div class="flex items-center gap-1 dark:bg-obsidian-950 bg-slate-100 p-1 rounded-xl border dark:border-slate-800 border-slate-200">
+                                <button type="button" id="acc-tab-month" onclick="setAccountingFilter('month')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition">This Month Paid</button>
+                                <button type="button" id="acc-tab-allpaid" onclick="setAccountingFilter('allpaid')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-emerald-400 transition">All Paid</button>
+                                <button type="button" id="acc-tab-unpaid" onclick="setAccountingFilter('unpaid')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-amber-400 transition">Unpaid</button>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b dark:border-slate-800 border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                                        <th class="py-3.5 px-6">Client & Website</th>
+                                        <th class="py-3.5 px-4">Amount</th>
+                                        <th class="py-3.5 px-4">Payment Date</th>
+                                        <th class="py-3.5 px-4">Status</th>
+                                        <th class="py-3.5 px-6 text-right">Quick Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="accounting-table-body" class="divide-y dark:divide-slate-800/70 divide-slate-200 text-xs"></tbody>
+                            </table>
+                        </div>
+                    </div>
                 </section>
 
                 <!-- ========================================================= -->
@@ -739,99 +830,6 @@ service cloud.firestore {
     </div>
 
     <!-- ===================================================================== -->
-    <!-- MODAL 2: TOP NOTICE BAR                                               -->
-    <!-- ===================================================================== -->
-    <div id="banner-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-        <div class="glass-panel rounded-3xl w-full max-w-lg overflow-hidden shadow-2xl border dark:border-slate-700/80 border-slate-200">
-            <div class="px-6 py-4 dark:bg-obsidian-900 bg-slate-100 border-b dark:border-slate-800 border-slate-200 flex items-center justify-between">
-                <div>
-                    <h3 class="text-base font-extrabold dark:text-white text-slate-900">Top Announcement Bar</h3>
-                    <p id="banner-project-name" class="text-xs text-violet-400 font-semibold mt-0.5"></p>
-                </div>
-                <button onclick="closeModal('banner-modal')" class="w-8 h-8 rounded-lg dark:bg-slate-800 bg-slate-200 text-slate-400 hover:text-rose-400 flex items-center justify-center">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-            <form onsubmit="handleSaveBanner(event)" class="p-6 space-y-4">
-                <input type="hidden" id="banner-project-docid">
-                <label class="flex items-center justify-between p-3.5 rounded-2xl dark:bg-obsidian-950 bg-slate-100 border dark:border-slate-800 border-slate-200 cursor-pointer">
-                    <span class="text-xs font-bold dark:text-white text-slate-900">Show Notice Bar at Top of Website</span>
-                    <input type="checkbox" id="banner-enabled" class="w-4 h-4 accent-violet-600 rounded">
-                </label>
-                <div>
-                    <label class="block text-xs font-semibold dark:text-slate-300 text-slate-700 mb-1.5">Bar Color Theme</label>
-                    <select id="banner-style" class="w-full dark:bg-obsidian-950 bg-slate-50 border dark:border-slate-700 border-slate-300 rounded-xl px-4 py-2.5 text-sm dark:text-white text-slate-900 outline-none">
-                        <option value="info">Indigo (General Info)</option>
-                        <option value="warning">Amber (Maintenance Notice)</option>
-                        <option value="urgent">Rose (Urgent Alert)</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold dark:text-slate-300 text-slate-700 mb-1.5">Announcement Message</label>
-                    <textarea id="banner-text" rows="3" placeholder="e.g. Scheduled maintenance tonight from 12:00 AM to 2:00 AM." class="w-full dark:bg-obsidian-950 bg-slate-50 border dark:border-slate-700 border-slate-300 rounded-xl p-3.5 text-sm dark:text-white text-slate-900 outline-none"></textarea>
-                </div>
-                <div class="pt-2 flex justify-end gap-2">
-                    <button type="button" onclick="closeModal('banner-modal')" class="px-4 py-2.5 rounded-xl dark:bg-slate-800 bg-slate-200 text-xs font-semibold">Cancel</button>
-                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold">Save Notice Bar</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- MODAL 3: ADD SUPPORT STAFF (SUB-ADMIN)                                -->
-    <!-- ===================================================================== -->
-    <div id="subadmin-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-        <div class="glass-panel rounded-3xl w-full max-w-lg overflow-hidden shadow-2xl border dark:border-slate-700/80 border-slate-200">
-            <div class="px-6 py-4 dark:bg-obsidian-900 bg-slate-100 border-b dark:border-slate-800 border-slate-200 flex items-center justify-between">
-                <h3 class="text-base font-extrabold dark:text-white text-slate-900">Add Support Team Member</h3>
-                <button onclick="closeModal('subadmin-modal')" class="w-8 h-8 rounded-lg dark:bg-slate-800 bg-slate-200 text-slate-400 hover:text-rose-400 flex items-center justify-center">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-            <form onsubmit="handleCreateSubAdmin(event)" class="p-6 space-y-4">
-                <div>
-                    <label class="block text-xs font-semibold dark:text-slate-300 text-slate-700 mb-1.5">Staff Full Name *</label>
-                    <input type="text" id="sub-name" required placeholder="e.g. Sara Mahmoud" class="w-full dark:bg-obsidian-950 bg-slate-50 border dark:border-slate-700 border-slate-300 rounded-xl px-4 py-2.5 text-sm dark:text-white text-slate-900 outline-none">
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold dark:text-slate-300 text-slate-700 mb-1.5">Email or Username *</label>
-                        <input type="text" id="sub-email" required placeholder="sara@ycreations.com" class="w-full dark:bg-obsidian-950 bg-slate-50 border dark:border-slate-700 border-slate-300 rounded-xl px-4 py-2.5 text-sm dark:text-white text-slate-900 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold dark:text-slate-300 text-slate-700 mb-1.5">Password *</label>
-                        <input type="password" id="sub-password" required minlength="4" placeholder="••••••••" class="w-full dark:bg-obsidian-950 bg-slate-50 border dark:border-slate-700 border-slate-300 rounded-xl px-4 py-2.5 text-sm dark:text-white text-slate-900 outline-none">
-                    </div>
-                </div>
-                <div class="dark:bg-obsidian-950 bg-slate-100 rounded-2xl p-4 border dark:border-slate-800 border-slate-200 space-y-2.5">
-                    <p class="text-xs font-bold text-cyan-400">Allowed Support Permissions</p>
-                    <label class="flex items-center gap-2.5 text-xs dark:text-slate-300 text-slate-700 cursor-pointer">
-                        <input type="checkbox" id="perm-toggle" checked class="w-4 h-4 accent-indigo-600 rounded">
-                        <span>Turn On / Pause Client Websites</span>
-                    </label>
-                    <label class="flex items-center gap-2.5 text-xs dark:text-slate-300 text-slate-700 cursor-pointer">
-                        <input type="checkbox" id="perm-add" checked class="w-4 h-4 accent-indigo-600 rounded">
-                        <span>Add New Client Websites</span>
-                    </label>
-                    <label class="flex items-center gap-2.5 text-xs dark:text-slate-300 text-slate-700 cursor-pointer">
-                        <input type="checkbox" id="perm-edit" checked class="w-4 h-4 accent-indigo-600 rounded">
-                        <span>Edit Client Info & Top Notice Bar</span>
-                    </label>
-                    <label class="flex items-center gap-2.5 text-xs dark:text-slate-300 text-slate-700 cursor-pointer">
-                        <input type="checkbox" id="perm-sdk" class="w-4 h-4 accent-indigo-600 rounded">
-                        <span>View & Copy Website Setup Script</span>
-                    </label>
-                </div>
-                <div class="pt-2 flex justify-end gap-2">
-                    <button type="button" onclick="closeModal('subadmin-modal')" class="px-4 py-2.5 rounded-xl dark:bg-slate-800 bg-slate-200 text-xs font-semibold">Cancel</button>
-                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">Create Support Account</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- ===================================================================== -->
     <!-- MODAL 4: PAUSE SCREEN LIVE PREVIEW                                    -->
     <!-- ===================================================================== -->
     <div id="preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
@@ -930,11 +928,17 @@ service cloud.firestore {
         let selectedProjectDocId = null;
         let currentFilter = 'all';
         let layoutMode = 'grid'; // 'grid' (Clean Tiles) or 'table'
+        let accountingFilter = 'month';
         let pingResults = {};
         let lastSyncError = '';
 
-        // Firebase State
-        let fbConfig = null;
+        // Firebase Runtime State
+        let fbConfig = DEFAULT_FIREBASE_CONFIG;
+        try {
+            const savedCfg = localStorage.getItem(KEYS.FB_CONFIG);
+            if (savedCfg) fbConfig = JSON.parse(savedCfg);
+        } catch (_) {}
+
         let firebaseApp = null;
         let firestoreDb = null;
         let firebaseAuth = null;
@@ -943,83 +947,34 @@ service cloud.firestore {
         let unsubUsers = null;
         let unsubLogs = null;
 
-        // SDK Modal State
-        let activeSdkProject = null;
-        let activeSdkFramework = 'html';
-
-        window.addEventListener('DOMContentLoaded', async () => {
-            applySavedTheme();
-            lucide.createIcons();
-            loadLocalConfigAndSession();
-
-            // Show connecting state while fetching directly from Firebase Firestore
-            document.getElementById('auth-form-title').textContent = 'Syncing with Firebase...';
-            document.getElementById('auth-form-subtitle').textContent = 'Connecting to y-creation-dashboard cloud database...';
-
-            await connectFirebase(fbConfig, true);
-            await runAutoKillSubscriptionCheck();
-            checkAuthState();
-        });
-
-        function loadLocalConfigAndSession() {
-            try {
-                // Only load Firebase config, active session & UI preferences; all records live in Firebase
-                fbConfig = JSON.parse(localStorage.getItem(KEYS.FB_CONFIG)) || DEFAULT_FIREBASE_CONFIG;
-                currentUser = JSON.parse(sessionStorage.getItem(KEYS.SESSION)) || null;
-                layoutMode = localStorage.getItem(KEYS.LAYOUT) || 'grid';
-                // Clear legacy local data caches so stale browser data never overrides Firebase
-                localStorage.removeItem(KEYS.PROJECTS);
-                localStorage.removeItem(KEYS.USERS);
-                localStorage.removeItem(KEYS.LOGS);
-            } catch (_) {
-                fbConfig = DEFAULT_FIREBASE_CONFIG;
-                currentUser = null;
-                layoutMode = 'grid';
-            }
+        // =====================================================================
+        // INITIALIZATION & THEME
+        // =====================================================================
+        function initTheme() {
+            const savedTheme = localStorage.getItem(KEYS.THEME) || 'dark';
+            applyTheme(savedTheme);
         }
 
-        function saveLocalProjects() { /* Cloud-only mode: persisted in Firebase Firestore */ }
-        function saveLocalUsers() { /* Cloud-only mode: persisted in Firebase Firestore */ }
-        function saveLocalLogs() { /* Cloud-only mode: persisted in Firebase Firestore */ }
-
-        window.forceFirebaseSync = async function() {
-            const btn = document.getElementById('sync-now-btn');
-            if (btn) btn.classList.add('animate-spin');
-            await connectFirebase(fbConfig || DEFAULT_FIREBASE_CONFIG, false);
-            if (btn) btn.classList.remove('animate-spin');
-            checkAuthState();
-            if (currentUser) renderAllViews();
-        };
-
-        // =====================================================================
-        // THEME & LAYOUT SWITCHING
-        // =====================================================================
-        function applySavedTheme() {
-            const saved = localStorage.getItem(KEYS.THEME) || 'dark';
+        function applyTheme(theme) {
             const html = document.documentElement;
-            if (saved === 'light') {
+            const btn = document.getElementById('theme-toggle-btn');
+            if (theme === 'light') {
                 html.classList.remove('dark');
                 html.classList.add('light');
+                if (btn) btn.innerHTML = `<i data-lucide="moon" class="w-4 h-4"></i>`;
             } else {
                 html.classList.remove('light');
                 html.classList.add('dark');
+                if (btn) btn.innerHTML = `<i data-lucide="sun" class="w-4 h-4"></i>`;
             }
-            updateThemeButtonIcon(saved);
+            localStorage.setItem(KEYS.THEME, theme);
+            lucide.createIcons();
         }
 
         window.toggleTheme = function() {
             const isLight = document.documentElement.classList.contains('light');
-            const next = isLight ? 'dark' : 'light';
-            localStorage.setItem(KEYS.THEME, next);
-            applySavedTheme();
+            applyTheme(isLight ? 'dark' : 'light');
         };
-
-        function updateThemeButtonIcon(theme) {
-            const btn = document.getElementById('theme-toggle-btn');
-            if (!btn) return;
-            btn.innerHTML = `<i data-lucide="${theme === 'light' ? 'moon' : 'sun'}" class="w-4 h-4"></i>`;
-            lucide.createIcons();
-        }
 
         window.setLayoutMode = function(mode) {
             layoutMode = mode;
@@ -1037,153 +992,69 @@ service cloud.firestore {
             renderProjects();
         };
 
-        // =====================================================================
-        // SUBSCRIPTION EXPIRATION & AUTO-PAUSE ENGINE
-        // =====================================================================
-        function getSubscriptionDaysRemaining(dueDateStr) {
-            if (!dueDateStr) return null;
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-            const due = new Date(dueDateStr);
-            due.setHours(0, 0, 0, 0);
-            return Math.round((due - today) / (1000 * 60 * 60 * 24));
-        }
-
-        async function runAutoKillSubscriptionCheck() {
-            for (const p of projects) {
-                if (p.autoKillOnExpire && p.active && p.subDueDate) {
-                    const daysLeft = getSubscriptionDaysRemaining(p.subDueDate);
-                    if (daysLeft !== null && daysLeft < 0) {
-                        p.active = false;
-                        p.reason = 'Subscription Expired';
-                        p.message = 'This website has been paused automatically due to an expired subscription. Please contact Y Creations support to renew.';
-                        p.updatedBy = 'Auto-Pause System';
-                        p.updatedAt = Date.now();
-                        if (isFirebaseConnected && firestoreDb) {
-                            try {
-                                await updateDoc(doc(firestoreDb, 'managed_projects', p.docId), {
-                                    active: false,
-                                    reason: p.reason,
-                                    message: p.message,
-                                    updatedBy: p.updatedBy,
-                                    updatedAt: p.updatedAt
-                                });
-                            } catch (_) {}
-                        }
-                        recordAuditLog('Auto-Paused Subscription', `"${p.name}" was automatically paused because the due date (${p.subDueDate}) passed.`);
-                    }
+        window.setProjectFilter = function(filter) {
+            currentFilter = filter;
+            ['all', 'active', 'paused', 'paid', 'unpaid', 'due'].forEach(f => {
+                const btn = document.getElementById(`filter-btn-${f}`);
+                if (btn) {
+                    btn.className = f === filter
+                        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition'
+                        : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-indigo-400 transition';
                 }
-            }
-            saveLocalProjects();
-        }
-
-        // =====================================================================
-        // LIVE WEBSITE HEALTH CHECK (PING)
-        // =====================================================================
-        window.pingSingleProject = async function(docId) {
-            const p = projects.find(item => item.docId === docId);
-            if (!p || !p.url) return;
-
-            pingResults[docId] = { status: 'checking', ms: null };
-            renderProjects();
-
-            const targetUrl = `https://${p.url.replace(/^https?:\/\//, '')}`;
-            const start = performance.now();
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 6500);
-
-            try {
-                await fetch(targetUrl, { mode: 'no-cors', cache: 'no-store', signal: controller.signal });
-                clearTimeout(timeoutId);
-                const elapsed = Math.max(12, Math.round(performance.now() - start));
-                pingResults[docId] = { status: 'online', ms: elapsed };
-            } catch (_) {
-                clearTimeout(timeoutId);
-                pingResults[docId] = { status: 'offline', ms: null };
-            }
+            });
             renderProjects();
         };
 
-        window.pingAllProjects = async function() {
-            if (projects.length === 0) return;
-            showToast('Checking response speed of all websites...', 'success');
-            await Promise.all(projects.map(p => window.pingSingleProject(p.docId)));
-            showToast('Website health check completed', 'success');
-        };
-
         // =====================================================================
-        // AUTHENTICATION & ROLE INITIALIZATION
+        // AUTHENTICATION & SESSION MANAGEMENT
         // =====================================================================
-        function checkAuthState() {
-            const authGate = document.getElementById('auth-gate');
-            const dashboardShell = document.getElementById('dashboard-shell');
+        function renderAuthGate() {
+            const adminExists = users.some(u => u.role === 'admin');
             const setupForm = document.getElementById('setup-admin-form');
             const loginForm = document.getElementById('login-form');
-            const fbAlert = document.getElementById('auth-firebase-alert');
-            const fbAlertText = document.getElementById('auth-firebase-alert-text');
+            const titleEl = document.getElementById('auth-form-title');
+            const subEl = document.getElementById('auth-form-subtitle');
+            const badgeEl = document.getElementById('auth-badge');
 
-            if (fbAlert) {
-                if (!isFirebaseConnected) {
-                    fbAlert.classList.remove('hidden');
-                    fbAlertText.textContent = lastSyncError
-                        ? `Error: ${lastSyncError}. Open Firebase Console → Firestore Database → Rules, paste the rules, and click Publish.`
-                        : 'Could not reach Firebase Firestore (y-creation-dashboard). Make sure Firestore Database is created and Rules are published.';
-                } else {
-                    fbAlert.classList.add('hidden');
-                }
-            }
-
-            if (currentUser) {
-                const matched = users.find(u => u.id === currentUser.id && u.active !== false);
-                if (matched) {
-                    currentUser = matched;
-                    sessionStorage.setItem(KEYS.SESSION, JSON.stringify(currentUser));
-                    authGate.classList.add('hidden');
-                    dashboardShell.classList.remove('hidden');
-                    applyRolePermissionsUI();
-                    setLayoutMode(layoutMode);
-                    renderAllViews();
-                    return;
-                } else {
-                    currentUser = null;
-                    sessionStorage.removeItem(KEYS.SESSION);
-                }
-            }
-
-            dashboardShell.classList.add('hidden');
-            authGate.classList.remove('hidden');
-
-            const hasAdmin = users.some(u => u.role === 'admin');
-            if (!hasAdmin) {
-                document.getElementById('auth-form-title').textContent = 'Create Manager (Admin) Account';
-                document.getElementById('auth-form-subtitle').textContent = 'First-time setup: Create your master Admin account to secure the workspace.';
-                document.getElementById('auth-badge').textContent = 'Initial Setup';
+            if (!adminExists) {
+                titleEl.textContent = 'Create Manager (Admin) Account';
+                subEl.textContent = 'First-time setup: Create your master Admin account to secure the workspace.';
+                badgeEl.textContent = 'Initial Setup';
                 setupForm.classList.remove('hidden');
                 loginForm.classList.add('hidden');
             } else {
-                document.getElementById('auth-form-title').textContent = 'Sign In to Workspace';
-                document.getElementById('auth-form-subtitle').textContent = 'Sign in with your Admin or Support Staff credentials to manage client websites.';
-                document.getElementById('auth-badge').textContent = 'Team Access';
+                titleEl.textContent = 'Sign In to Workspace';
+                subEl.textContent = 'Sign in with your Admin or Support Staff credentials.';
+                badgeEl.textContent = 'Team Access';
                 setupForm.classList.add('hidden');
                 loginForm.classList.remove('hidden');
             }
             lucide.createIcons();
         }
 
+        window.togglePasswordVisibility = function(inputId, btn) {
+            const input = document.getElementById(inputId);
+            if (!input) return;
+            const isPass = input.type === 'password';
+            input.type = isPass ? 'text' : 'password';
+            btn.innerHTML = `<i data-lucide="${isPass ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>`;
+            lucide.createIcons();
+        };
+
         window.handleInitialAdminSetup = async function(e) {
             e.preventDefault();
             if (!isFirebaseConnected || !firestoreDb) {
-                showToast('Firebase is not connected. Check Firestore Rules in Firebase Console first.', 'error');
+                showToast('Firebase is not connected yet. Publish Firestore Rules and click Retry Sync first.', 'error');
                 return;
             }
             const name = document.getElementById('setup-name').value.trim();
-            const identifier = document.getElementById('setup-email').value.trim().toLowerCase();
+            const email = document.getElementById('setup-email').value.trim().toLowerCase();
             const password = document.getElementById('setup-password').value;
 
-            const adminObj = {
-                id: 'admin_' + Date.now(),
+            const newAdmin = {
+                id: 'admin-' + Date.now(),
                 name,
-                email: identifier,
+                email,
                 password,
                 role: 'admin',
                 active: true,
@@ -1192,74 +1063,87 @@ service cloud.firestore {
             };
 
             try {
-                await setDoc(doc(firestoreDb, 'admin_users', adminObj.id), adminObj);
-                users.push(adminObj);
+                await setDoc(doc(firestoreDb, 'admin_users', newAdmin.id), newAdmin);
             } catch (err) {
-                showToast(`Firebase Save Error: ${err.message}. Publish Firestore Rules first!`, 'error');
+                showToast(`Firebase Error: ${err.message}`, 'error');
                 return;
             }
 
-            currentUser = adminObj;
-            sessionStorage.setItem(KEYS.SESSION, JSON.stringify(currentUser));
-            recordAuditLog('Admin Account Created', `Master Admin account created by ${name}`);
-            showToast(`Welcome, ${name}! Admin account synced to Firebase.`, 'success');
-            checkAuthState();
+            users.push(newAdmin);
+            currentUser = newAdmin;
+            localStorage.setItem(KEYS.SESSION, JSON.stringify({ id: newAdmin.id }));
+            enterWorkspace();
+            recordAuditLog('Created Manager Account', `Initialized master Admin account for ${name}`);
+            showToast(`Welcome, ${name}! Manager account created.`, 'success');
         };
 
         window.handleLogin = async function(e) {
             e.preventDefault();
             const identifier = document.getElementById('login-identifier').value.trim().toLowerCase();
             const password = document.getElementById('login-password').value;
-            const errorBox = document.getElementById('login-error-box');
-            const errorText = document.getElementById('login-error-text');
+            const errBox = document.getElementById('login-error-box');
+            const errText = document.getElementById('login-error-text');
 
-            errorBox.classList.add('hidden');
-
-            let foundUser = users.find(
-                u => (u.email.toLowerCase() === identifier || u.name.toLowerCase() === identifier) && u.password === password
+            const matched = users.find(u =>
+                (u.email.toLowerCase() === identifier || u.name.toLowerCase() === identifier) &&
+                u.password === password
             );
 
-            if (!foundUser && isFirebaseConnected && firebaseAuth && identifier.includes('@')) {
+            if (matched) {
+                if (matched.active === false) {
+                    errText.textContent = 'This account has been suspended by the Manager.';
+                    errBox.classList.remove('hidden');
+                    return;
+                }
+                errBox.classList.add('hidden');
+                currentUser = matched;
+                localStorage.setItem(KEYS.SESSION, JSON.stringify({ id: matched.id }));
+                enterWorkspace();
+                recordAuditLog('Signed In', `${matched.name} (${matched.role === 'admin' ? 'Admin' : 'Sub-Admin'}) signed in`);
+                showToast(`Welcome back, ${matched.name}!`, 'success');
+                return;
+            }
+
+            if (isFirebaseConnected && firebaseAuth && identifier.includes('@')) {
                 try {
                     const cred = await signInWithEmailAndPassword(firebaseAuth, identifier, password);
-                    foundUser = users.find(u => u.email.toLowerCase() === cred.user.email.toLowerCase());
+                    const fbUser = {
+                        id: cred.user.uid,
+                        name: cred.user.displayName || identifier.split('@')[0],
+                        email: identifier,
+                        role: 'admin',
+                        active: true,
+                        permissions: { toggleStatus: true, addProject: true, editProject: true, viewSdk: true }
+                    };
+                    currentUser = fbUser;
+                    localStorage.setItem(KEYS.SESSION, JSON.stringify(fbUser));
+                    enterWorkspace();
+                    showToast('Signed in via Firebase Auth', 'success');
+                    return;
                 } catch (_) {}
             }
 
-            if (!foundUser) {
-                errorText.textContent = 'Incorrect email/username or password.';
-                errorBox.classList.remove('hidden');
-                return;
-            }
-
-            if (foundUser.active === false) {
-                errorText.textContent = 'This account has been disabled by the Manager (Admin).';
-                errorBox.classList.remove('hidden');
-                return;
-            }
-
-            currentUser = foundUser;
-            sessionStorage.setItem(KEYS.SESSION, JSON.stringify(currentUser));
-            recordAuditLog('User Signed In', `${currentUser.name} (${currentUser.role === 'admin' ? 'Admin' : 'Sub-Admin'}) signed in`);
-            showToast(`Welcome back, ${currentUser.name}`, 'success');
-            checkAuthState();
+            errText.textContent = 'Invalid email/username or password.';
+            errBox.classList.remove('hidden');
         };
 
         window.handleLogout = function() {
-            if (currentUser) recordAuditLog('User Signed Out', `${currentUser.name} signed out`);
+            if (currentUser) {
+                recordAuditLog('Signed Out', `${currentUser.name} signed out`);
+            }
             currentUser = null;
-            sessionStorage.removeItem(KEYS.SESSION);
-            document.getElementById('login-form').reset();
-            checkAuthState();
+            localStorage.removeItem(KEYS.SESSION);
+            document.getElementById('dashboard-shell').classList.add('hidden');
+            document.getElementById('auth-gate').classList.remove('hidden');
+            renderAuthGate();
         };
 
-        window.togglePasswordVisibility = function(inputId, btn) {
-            const input = document.getElementById(inputId);
-            const isPass = input.type === 'password';
-            input.type = isPass ? 'text' : 'password';
-            btn.innerHTML = `<i data-lucide="${isPass ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>`;
-            lucide.createIcons();
-        };
+        function enterWorkspace() {
+            document.getElementById('auth-gate').classList.add('hidden');
+            document.getElementById('dashboard-shell').classList.remove('hidden');
+            applyRolePermissionsUI();
+            renderAllViews();
+        }
 
         // =====================================================================
         // ROLE-BASED ACCESS CONTROL
@@ -1290,6 +1174,7 @@ service cloud.firestore {
             }
 
             document.getElementById('nav-team').classList.toggle('hidden', !adminMode);
+            document.getElementById('nav-accounting').classList.toggle('hidden', !adminMode);
             document.getElementById('nav-firebase').classList.toggle('hidden', !adminMode);
             document.getElementById('clear-logs-btn').classList.toggle('hidden', !adminMode);
             const headerSubBtn = document.getElementById('header-add-subadmin-btn');
@@ -1315,7 +1200,7 @@ service cloud.firestore {
             document.getElementById('empty-add-btn').classList.toggle('hidden', !canAdd);
             document.getElementById('bulk-emergency-btn').classList.toggle('hidden', !canToggle);
 
-            if (!adminMode && (currentView === 'team' || currentView === 'firebase')) {
+            if (!adminMode && (currentView === 'team' || currentView === 'firebase' || currentView === 'accounting')) {
                 switchView('projects');
             }
             lucide.createIcons();
@@ -1325,7 +1210,7 @@ service cloud.firestore {
         // NAVIGATION & VIEWS
         // =====================================================================
         window.switchView = function(viewName) {
-            if ((viewName === 'team' || viewName === 'firebase') && !isAdmin()) {
+            if ((viewName === 'team' || viewName === 'firebase' || viewName === 'accounting') && !isAdmin()) {
                 showToast('This section is restricted to Admin accounts.', 'error');
                 return;
             }
@@ -1335,12 +1220,12 @@ service cloud.firestore {
                 selectedProjectDocId = null;
             }
 
-            ['projects', 'project-details', 'team', 'logs', 'firebase'].forEach(v => {
+            ['projects', 'project-details', 'accounting', 'team', 'logs', 'firebase'].forEach(v => {
                 const viewEl = document.getElementById(`view-${v}`);
                 if (viewEl) viewEl.classList.toggle('hidden', v !== viewName);
             });
 
-            ['projects', 'team', 'logs', 'firebase'].forEach(v => {
+            ['projects', 'accounting', 'team', 'logs', 'firebase'].forEach(v => {
                 const navBtn = document.getElementById(`nav-${v}`);
                 const isActiveNav = v === viewName || (v === 'projects' && viewName === 'project-details');
                 if (navBtn) {
@@ -1353,6 +1238,7 @@ service cloud.firestore {
             const titles = {
                 projects: ['Client Websites & Operations', 'Select any project tile to manage status, client support, and renewals'],
                 'project-details': ['Project Control & Client Details', 'Manage website live status, direct phone/WhatsApp support, and billing'],
+                accounting: ['Accounting & Monthly Revenue', 'Track collected subscription revenue, paid clients, and pending balances'],
                 team: ['Support Team & Permissions', 'Manage non-technical support accounts and control their access'],
                 logs: ['Team Activity History', 'Real-time log of all status toggles, edits, and support actions'],
                 firebase: ['Cloud Sync & Backup', 'Manage cloud synchronization and export JSON backups']
@@ -1396,11 +1282,63 @@ service cloud.firestore {
             if (currentView === 'project-details' && selectedProjectDocId) {
                 renderProjectDetails();
             }
-            if (isAdmin()) renderTeamList();
+            if (isAdmin()) {
+                renderAccountingView();
+                renderTeamList();
+            }
             renderAuditLogs();
             updateFirebaseUIState();
             lucide.createIcons();
         }
+
+        // =====================================================================
+        // SUBSCRIPTION EXPIRATION & PING MONITOR
+        // =====================================================================
+        function getSubscriptionDaysRemaining(dueDateStr) {
+            if (!dueDateStr) return null;
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const due = new Date(dueDateStr + 'T00:00:00');
+            if (isNaN(due.getTime())) return null;
+            return Math.ceil((due - today) / (1000 * 60 * 60 * 24));
+        }
+
+        async function runAutoKillSubscriptionCheck() {
+            let changed = false;
+            for (const p of projects) {
+                if (p.autoKillOnExpire && p.active && p.subDueDate) {
+                    const days = getSubscriptionDaysRemaining(p.subDueDate);
+                    if (days !== null && days < 0) {
+                        p.active = false;
+                        p.reason = 'Subscription Expired';
+                        p.message = 'This website is temporarily paused due to subscription expiration. Please contact Y Creations support to renew.';
+                        p.updatedBy = 'Auto-Renewal Guard';
+                        p.updatedAt = Date.now();
+                        changed = true;
+                        if (isFirebaseConnected && firestoreDb) {
+                            try {
+                                await updateDoc(doc(firestoreDb, 'managed_projects', p.docId), {
+                                    active: false,
+                                    reason: p.reason,
+                                    message: p.message,
+                                    updatedBy: p.updatedBy,
+                                    updatedAt: p.updatedAt
+                                });
+                            } catch (_) {}
+                        }
+                        recordAuditLog('Auto-Paused Expired Website', `"${p.name}" automatically paused after due date (${p.subDueDate})`);
+                    }
+                }
+            }
+            if (changed) renderAllViews();
+        }
+
+        window.pingAllProjects = async function() {
+            if (projects.length === 0) return;
+            showToast('Checking live response speed for all websites...', 'success');
+            await Promise.all(projects.map(p => pingSingleProject(p.docId)));
+        };
+
         window.pingSingleProject = async function(docId) {
             const p = projects.find(item => item.docId === docId);
             if (!p || !p.url) return;
@@ -1431,11 +1369,14 @@ service cloud.firestore {
             if (!phone) return '';
             let digits = phone.replace(/[^0-9]/g, '');
             if (digits.startsWith('01') && digits.length === 11) {
-                digits = '2' + digits; // Egypt format helper
+                digits = '2' + digits;
             }
             return digits;
         }
 
+        // =====================================================================
+        // RENDER CLIENT WEBSITES (HOME TILES & TABLE)
+        // =====================================================================
         window.renderProjects = function() {
             const total = projects.length;
             const activeCount = projects.filter(p => p.active).length;
@@ -1450,6 +1391,8 @@ service cloud.firestore {
             document.getElementById('kpi-paused').textContent = pausedCount;
             document.getElementById('kpi-due').textContent = dueCount;
             document.getElementById('sidebar-project-count').textContent = total;
+            const sidebarPaid = document.getElementById('sidebar-paid-count');
+            if (sidebarPaid) sidebarPaid.textContent = projects.filter(p => p.isPaid).length;
 
             const grid = document.getElementById('projects-grid');
             const tableWrap = document.getElementById('projects-table-wrap');
@@ -1582,7 +1525,6 @@ service cloud.firestore {
                 tableWrap.classList.add('hidden');
                 grid.classList.remove('hidden');
 
-                // Clean, sleek square-like project tiles showing name, domain & status; click opens full details
                 grid.innerHTML = filtered.map(p => {
                     const cleanUrl = p.url.replace(/^https?:\/\//, '');
                     const initials = p.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'YC';
@@ -1598,10 +1540,8 @@ service cloud.firestore {
                     <button type="button" onclick="openProjectDetails('${escapeHTML(p.docId)}')"
                         class="group glass-card text-left rounded-3xl p-6 flex flex-col justify-between min-h-[176px] transition-all duration-200 cursor-pointer relative overflow-hidden ${!p.active ? 'border-rose-500/40' : 'hover:border-indigo-500/60'}">
                         
-                        <!-- Subtle Accent Glow -->
                         <div class="absolute -right-8 -top-8 w-28 h-28 rounded-full ${p.active ? 'bg-indigo-500/10 group-hover:bg-indigo-500/20' : 'bg-rose-500/10'} blur-2xl transition pointer-events-none"></div>
 
-                        <!-- Top Row: Monogram Icon & Status Pill -->
                         <div class="w-full flex items-center justify-between gap-3 relative z-10">
                             <div class="w-12 h-12 rounded-2xl ${p.active ? 'bg-gradient-to-br from-indigo-500/20 to-violet-500/20 border-indigo-500/30 text-indigo-300' : 'bg-rose-500/15 border-rose-500/30 text-rose-400'} border flex items-center justify-center font-extrabold text-base tracking-wide group-hover:scale-105 transition">
                                 ${escapeHTML(initials)}
@@ -1614,7 +1554,6 @@ service cloud.firestore {
                             </div>
                         </div>
 
-                        <!-- Bottom Row: Project Name + Domain + Arrow -->
                         <div class="w-full pt-5 relative z-10">
                             <div class="flex items-center justify-between gap-2">
                                 <h3 class="text-base sm:text-lg font-extrabold dark:text-white text-slate-900 group-hover:text-indigo-400 transition truncate">
@@ -1661,7 +1600,6 @@ service cloud.firestore {
             document.getElementById('topbar-page-title').textContent = p.name;
             document.getElementById('topbar-page-subtitle').textContent = cleanUrl;
 
-            // Header Quick Buttons (Edit / Delete)
             headerActions.innerHTML = `
                 ${canEdit ? `
                 <button onclick="openProjectModal('${escapeHTML(p.docId)}')" class="px-3.5 py-2 rounded-xl dark:bg-obsidian-900 bg-white border dark:border-slate-800 border-slate-200 hover:border-indigo-500/50 dark:text-slate-200 text-slate-800 text-xs font-bold transition flex items-center gap-1.5">
@@ -1675,7 +1613,6 @@ service cloud.firestore {
                 </button>` : ''}
             `;
 
-            // Ping Badge
             let pingHtml = `<button onclick="pingSingleProject('${escapeHTML(p.docId)}')" class="px-3 py-1.5 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs font-bold transition flex items-center gap-1.5">
                 <i data-lucide="activity" class="w-3.5 h-3.5"></i><span>Check Speed</span>
             </button>`;
@@ -1691,7 +1628,6 @@ service cloud.firestore {
                 }
             }
 
-            // Billing Status Text
             let billingStatusHtml = `<span class="text-slate-400">No due date set</span>`;
             if (daysLeft !== null) {
                 if (daysLeft < 0) billingStatusHtml = `<span class="text-rose-400 font-bold">Overdue by ${Math.abs(daysLeft)} days (${escapeHTML(p.subDueDate)})</span>`;
@@ -1700,7 +1636,6 @@ service cloud.firestore {
             }
 
             container.innerHTML = `
-                <!-- 1. Hero Status & Power Switch Card -->
                 <div class="glass-panel rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 border ${p.active ? 'dark:border-slate-800 border-slate-200' : 'border-rose-500/40'}">
                     <div class="space-y-2">
                         <div class="flex flex-wrap items-center gap-2.5">
@@ -1717,7 +1652,6 @@ service cloud.firestore {
                         </a>
                     </div>
 
-                    <!-- Large Clear Power Control -->
                     <div class="dark:bg-obsidian-950/90 bg-slate-100 border dark:border-slate-800 border-slate-200 rounded-2xl p-4 sm:p-5 flex items-center justify-between md:justify-end gap-5 shrink-0">
                         <div>
                             <p class="text-xs font-bold dark:text-white text-slate-900">${p.active ? 'Turn Off Website' : 'Turn On Website'}</p>
@@ -1731,10 +1665,7 @@ service cloud.firestore {
                     </div>
                 </div>
 
-                <!-- 2. Two-Column Details: Client Support Card & Subscription Card -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    
-                    <!-- Client Info & Direct Phone/WhatsApp Support -->
                     <div class="glass-card rounded-3xl p-6 space-y-5">
                         <div class="flex items-center justify-between">
                             <h3 class="text-sm font-extrabold dark:text-white text-slate-900 flex items-center gap-2">
@@ -1769,7 +1700,6 @@ service cloud.firestore {
                         </div>
                     </div>
 
-                    <!-- Subscription & Billing Card -->
                     <div class="glass-card rounded-3xl p-6 space-y-5">
                         <div class="flex items-center justify-between gap-2">
                             <h3 class="text-sm font-extrabold dark:text-white text-slate-900 flex items-center gap-2">
@@ -1782,7 +1712,6 @@ service cloud.firestore {
                         </div>
 
                         <div class="space-y-3">
-                            <!-- Clear Payment Status Button (Paid / Unpaid) -->
                             <div class="dark:bg-obsidian-950/80 bg-slate-100 rounded-2xl p-4 border ${p.isPaid ? 'border-emerald-500/35' : 'border-amber-500/35'} flex items-center justify-between gap-3">
                                 <div>
                                     <p class="text-[11px] text-slate-400 font-semibold">Payment Status</p>
@@ -1816,7 +1745,6 @@ service cloud.firestore {
                     </div>
                 </div>
 
-                <!-- 3. Support Tools & Pause Screen Configuration -->
                 <div class="glass-card rounded-3xl p-6 space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
@@ -1863,6 +1791,9 @@ service cloud.firestore {
             lucide.createIcons();
         }
 
+        // =====================================================================
+        // PROJECT CRUD, TOGGLES, TOP NOTICE & BULK ACTIONS
+        // =====================================================================
         window.openProjectModal = function(docId = null) {
             if (docId && !hasPermission('editProject')) {
                 showToast('You do not have permission to edit client records.', 'error');
@@ -1961,6 +1892,10 @@ service cloud.firestore {
             }
 
             const existing = projects.find(p => p.docId === docId);
+            const nowTs = Date.now();
+            const paidAt = isPaid
+                ? (existing && existing.isPaid && existing.paidAt ? existing.paidAt : nowTs)
+                : null;
             const payload = {
                 name,
                 client,
@@ -1970,6 +1905,7 @@ service cloud.firestore {
                 subCurrency,
                 subDueDate,
                 isPaid,
+                paidAt,
                 autoKillOnExpire,
                 whatsapp,
                 active: existing ? existing.active : true,
@@ -1979,8 +1915,8 @@ service cloud.firestore {
                 bannerStyle: existing ? (existing.bannerStyle || 'info') : 'info',
                 bannerText: existing ? (existing.bannerText || '') : '',
                 updatedBy: `${currentUser.name} (${currentUser.role === 'admin' ? 'Admin' : 'Support'})`,
-                updatedAt: Date.now(),
-                createdAt: existing ? existing.createdAt : Date.now()
+                updatedAt: nowTs,
+                createdAt: existing ? existing.createdAt : nowTs
             };
 
             if (isFirebaseConnected && firestoreDb) {
@@ -2047,12 +1983,14 @@ service cloud.firestore {
             if (!project) return;
 
             const nextPaid = !project.isPaid;
+            const paidAt = nextPaid ? Date.now() : null;
             const actor = `${currentUser.name} (${currentUser.role === 'admin' ? 'Admin' : 'Support'})`;
 
             if (isFirebaseConnected && firestoreDb) {
                 try {
                     await updateDoc(doc(firestoreDb, 'managed_projects', docId), {
                         isPaid: nextPaid,
+                        paidAt,
                         updatedBy: actor,
                         updatedAt: Date.now()
                     });
@@ -2066,12 +2004,151 @@ service cloud.firestore {
             }
 
             project.isPaid = nextPaid;
+            project.paidAt = paidAt;
             renderAllViews();
             recordAuditLog(
                 nextPaid ? 'Marked Client as Paid' : 'Marked Client as Unpaid',
                 `${actor} marked "${project.name}" as ${nextPaid ? 'Paid' : 'Unpaid'}`
             );
             showToast(`${project.name}: Marked as ${nextPaid ? 'Paid' : 'Unpaid'}`, nextPaid ? 'success' : 'warning');
+        };
+
+        // =====================================================================
+        // ADMIN ACCOUNTING & MONTHLY INCOME ENGINE
+        // =====================================================================
+        function getCurrentYearMonth() {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            return `${y}-${m}`;
+        }
+
+        function getProjectPaidYearMonth(p) {
+            if (!p.isPaid) return null;
+            const ts = p.paidAt || p.updatedAt || p.createdAt || Date.now();
+            const d = new Date(ts);
+            if (isNaN(d.getTime())) return getCurrentYearMonth();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        }
+
+        window.setAccountingFilter = function(filter) {
+            accountingFilter = filter;
+            ['month', 'allpaid', 'unpaid'].forEach(f => {
+                const btn = document.getElementById(`acc-tab-${f}`);
+                if (btn) {
+                    btn.className = f === filter
+                        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition'
+                        : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-indigo-400 transition';
+                }
+            });
+            renderAccountingView();
+        };
+
+        window.renderAccountingView = function() {
+            if (!isAdmin()) return;
+            const picker = document.getElementById('accounting-month-picker');
+            if (!picker) return;
+            if (!picker.value) picker.value = getCurrentYearMonth();
+            const selectedMonth = picker.value;
+
+            const monthPaidProjects = projects.filter(p => p.isPaid && getProjectPaidYearMonth(p) === selectedMonth);
+            const allPaidProjects = projects.filter(p => p.isPaid);
+            const unpaidProjects = projects.filter(p => !p.isPaid);
+
+            let monthEgp = 0;
+            let monthEgpCount = 0;
+            let monthUsd = 0;
+            let monthUsdCount = 0;
+
+            monthPaidProjects.forEach(p => {
+                const amt = parseFloat(p.subPrice) || 0;
+                const curr = (p.subCurrency || 'EGP').toUpperCase();
+                if (curr === 'USD') {
+                    monthUsd += amt;
+                    monthUsdCount++;
+                } else {
+                    monthEgp += amt;
+                    monthEgpCount++;
+                }
+            });
+
+            let unpaidEgp = 0;
+            let unpaidUsd = 0;
+            unpaidProjects.forEach(p => {
+                const amt = parseFloat(p.subPrice) || 0;
+                const curr = (p.subCurrency || 'EGP').toUpperCase();
+                if (curr === 'USD') unpaidUsd += amt;
+                else unpaidEgp += amt;
+            });
+
+            document.getElementById('acc-income-egp').textContent = `${monthEgp.toLocaleString()} EGP`;
+            document.getElementById('acc-income-egp-sub').textContent = `${monthEgpCount} paid client${monthEgpCount === 1 ? '' : 's'} in ${selectedMonth}`;
+
+            document.getElementById('acc-income-usd').textContent = `$${monthUsd.toLocaleString()}`;
+            document.getElementById('acc-income-usd-sub').textContent = `${monthUsdCount} paid client${monthUsdCount === 1 ? '' : 's'} in ${selectedMonth}`;
+
+            document.getElementById('acc-paid-clients').textContent = monthPaidProjects.length;
+            document.getElementById('acc-total-paid-alltime').textContent = `Total paid across all time: ${allPaidProjects.length}`;
+
+            const unpaidTextParts = [];
+            if (unpaidEgp > 0 || unpaidUsd === 0) unpaidTextParts.push(`${unpaidEgp.toLocaleString()} EGP`);
+            if (unpaidUsd > 0) unpaidTextParts.push(`$${unpaidUsd.toLocaleString()}`);
+            document.getElementById('acc-unpaid-summary').textContent = unpaidTextParts.join(' + ');
+            document.getElementById('acc-unpaid-clients').textContent = `${unpaidProjects.length} client${unpaidProjects.length === 1 ? '' : 's'} pending payment`;
+
+            const tbody = document.getElementById('accounting-table-body');
+            let rows = monthPaidProjects;
+            if (accountingFilter === 'allpaid') rows = allPaidProjects;
+            if (accountingFilter === 'unpaid') rows = unpaidProjects;
+
+            if (rows.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="py-10 px-6 text-center text-slate-400 text-xs">
+                            No client records in this category yet.
+                        </td>
+                    </tr>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            tbody.innerHTML = rows.map(p => {
+                const amt = parseFloat(p.subPrice) || 0;
+                const curr = (p.subCurrency || 'EGP').toUpperCase();
+                const amtDisplay = amt > 0 ? `${amt.toLocaleString()} ${curr}` : '0 ' + curr;
+                const paidDateStr = p.isPaid && (p.paidAt || p.updatedAt)
+                    ? new Date(p.paidAt || p.updatedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
+                    : (p.subDueDate ? `Due: ${p.subDueDate}` : 'Not paid yet');
+
+                return `
+                <tr class="hover:bg-indigo-500/5 transition">
+                    <td class="py-4 px-6">
+                        <p class="font-bold dark:text-white text-slate-900">${escapeHTML(p.client || p.name)}</p>
+                        <p class="text-[11px] text-slate-400">${escapeHTML(p.name)} • ${escapeHTML(p.clientPhone || 'No phone')}</p>
+                    </td>
+                    <td class="py-4 px-4 font-mono font-extrabold ${p.isPaid ? 'text-emerald-400' : 'text-amber-400'}">
+                        ${escapeHTML(amtDisplay)}
+                    </td>
+                    <td class="py-4 px-4 text-xs text-slate-400">
+                        ${escapeHTML(paidDateStr)}
+                    </td>
+                    <td class="py-4 px-4">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border ${p.isPaid ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' : 'bg-amber-500/15 text-amber-400 border-amber-500/30'}">
+                            <i data-lucide="${p.isPaid ? 'check-circle-2' : 'clock'}" class="w-3 h-3"></i>
+                            <span>${p.isPaid ? 'Paid' : 'Unpaid'}</span>
+                        </span>
+                    </td>
+                    <td class="py-4 px-6 text-right">
+                        <button type="button" onclick="toggleProjectPayment('${escapeHTML(p.docId)}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${p.isPaid ? 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 border border-amber-500/30' : 'bg-emerald-600 hover:bg-emerald-500 text-white'}">
+                            ${p.isPaid ? 'Mark Unpaid' : 'Mark Paid'}
+                        </button>
+                    </td>
+                </tr>
+                `;
+            }).join('');
+
+            lucide.createIcons();
         };
 
         let bulkConfirmState = null;
@@ -2089,23 +2166,25 @@ service cloud.firestore {
             bulkConfirmState = null;
             const actor = `${currentUser.name} (${currentUser.role === 'admin' ? 'Admin' : 'Support'})`;
 
+            if (!isFirebaseConnected || !firestoreDb) {
+                showToast('Not connected to Firebase! Please sync first.', 'error');
+                return;
+            }
+
             for (const p of projects) {
                 p.active = targetActive;
                 p.updatedBy = actor;
                 p.updatedAt = Date.now();
-                if (isFirebaseConnected && firestoreDb) {
-                    try {
-                        await updateDoc(doc(firestoreDb, 'managed_projects', p.docId), {
-                            active: targetActive,
-                            updatedBy: actor,
-                            updatedAt: Date.now()
-                        });
-                    } catch (_) {}
-                }
+                try {
+                    await updateDoc(doc(firestoreDb, 'managed_projects', p.docId), {
+                        active: targetActive,
+                        updatedBy: actor,
+                        updatedAt: Date.now()
+                    });
+                } catch (_) {}
             }
 
-            saveLocalProjects();
-            renderProjects();
+            renderAllViews();
             recordAuditLog('Paused All Websites', `${actor} paused all (${projects.length}) websites`);
             showToast('All client websites have been paused', 'warning');
         };
@@ -2132,27 +2211,28 @@ service cloud.firestore {
             const bannerStyle = document.getElementById('banner-style').value;
             const bannerText = document.getElementById('banner-text').value.trim();
 
+            if (!isFirebaseConnected || !firestoreDb) {
+                showToast('Not connected to Firebase! Please sync first.', 'error');
+                return;
+            }
+
+            try {
+                await updateDoc(doc(firestoreDb, 'managed_projects', docId), {
+                    bannerEnabled,
+                    bannerStyle,
+                    bannerText,
+                    updatedAt: Date.now()
+                });
+            } catch (_) {
+                showToast('Failed to update notice bar.', 'error');
+                return;
+            }
+
             p.bannerEnabled = bannerEnabled;
             p.bannerStyle = bannerStyle;
             p.bannerText = bannerText;
             p.updatedAt = Date.now();
-
-            if (isFirebaseConnected && firestoreDb) {
-                try {
-                    await updateDoc(doc(firestoreDb, 'managed_projects', docId), {
-                        bannerEnabled,
-                        bannerStyle,
-                        bannerText,
-                        updatedAt: Date.now()
-                    });
-                } catch (_) {
-                    showToast('Failed to update notice bar.', 'error');
-                    return;
-                }
-            } else {
-                saveLocalProjects();
-                renderAllViews();
-            }
+            renderAllViews();
 
             recordAuditLog('Updated Top Notice Bar', `${bannerEnabled ? 'Enabled' : 'Disabled'} notice bar on "${p.name}"`);
             closeModal('banner-modal');
@@ -2170,11 +2250,15 @@ service cloud.firestore {
 
             if (confirmDeleteSlug === docId) {
                 confirmDeleteSlug = null;
-                if (isFirebaseConnected && firestoreDb) {
-                    try { await deleteDoc(doc(firestoreDb, 'managed_projects', docId)); } catch (_) { return; }
-                } else {
-                    projects = projects.filter(p => p.docId !== docId);
-                    saveLocalProjects();
+                if (!isFirebaseConnected || !firestoreDb) {
+                    showToast('Not connected to Firebase!', 'error');
+                    return;
+                }
+                try {
+                    await deleteDoc(doc(firestoreDb, 'managed_projects', docId));
+                } catch (_) {
+                    showToast('Failed to delete project from Firebase.', 'error');
+                    return;
                 }
                 if (selectedProjectDocId === docId) {
                     closeProjectDetails();
@@ -2188,6 +2272,477 @@ service cloud.firestore {
                 showToast('Click delete again within 4 seconds to confirm removal', 'warning');
                 setTimeout(() => { if (confirmDeleteSlug === docId) confirmDeleteSlug = null; }, 4000);
             }
+        };
+
+        // =====================================================================
+        // SUPPORT TEAM (SUB-ADMIN) MANAGEMENT (ADD, EDIT, SUSPEND, DELETE)
+        // =====================================================================
+        window.openSubAdminModal = function(userId = null) {
+            if (!isAdmin()) return;
+            const titleEl = document.getElementById('subadmin-modal-title');
+            const submitBtn = document.getElementById('subadmin-submit-btn');
+
+            if (userId) {
+                const u = users.find(item => item.id === userId);
+                if (!u) return;
+                titleEl.textContent = 'Edit Support Team Member';
+                submitBtn.textContent = 'Save Changes';
+                document.getElementById('edit-subadmin-id').value = u.id;
+                document.getElementById('sub-name').value = u.name || '';
+                document.getElementById('sub-email').value = u.email || '';
+                document.getElementById('sub-password').value = u.password || '';
+                document.getElementById('sub-active').checked = u.active !== false;
+                document.getElementById('perm-toggle').checked = Boolean(u.permissions && u.permissions.toggleStatus);
+                document.getElementById('perm-add').checked = Boolean(u.permissions && u.permissions.addProject);
+                document.getElementById('perm-edit').checked = Boolean(u.permissions && u.permissions.editProject);
+                document.getElementById('perm-sdk').checked = Boolean(u.permissions && u.permissions.viewSdk);
+            } else {
+                titleEl.textContent = 'Add Support Team Member';
+                submitBtn.textContent = 'Save Support Account';
+                document.getElementById('edit-subadmin-id').value = '';
+                document.getElementById('sub-name').value = '';
+                document.getElementById('sub-email').value = '';
+                document.getElementById('sub-password').value = '';
+                document.getElementById('sub-active').checked = true;
+                document.getElementById('perm-toggle').checked = true;
+                document.getElementById('perm-add').checked = true;
+                document.getElementById('perm-edit').checked = true;
+                document.getElementById('perm-sdk').checked = false;
+            }
+            openModal('subadmin-modal');
+        };
+
+        window.handleSaveSubAdmin = async function(e) {
+            e.preventDefault();
+            if (!isAdmin()) return;
+
+            const editingId = document.getElementById('edit-subadmin-id').value;
+            const name = document.getElementById('sub-name').value.trim();
+            const email = document.getElementById('sub-email').value.trim().toLowerCase();
+            const password = document.getElementById('sub-password').value;
+            const active = document.getElementById('sub-active').checked;
+            const permissions = {
+                toggleStatus: document.getElementById('perm-toggle').checked,
+                addProject: document.getElementById('perm-add').checked,
+                editProject: document.getElementById('perm-edit').checked,
+                viewSdk: document.getElementById('perm-sdk').checked
+            };
+
+            const duplicate = users.find(u => u.email.toLowerCase() === email && u.id !== editingId);
+            if (duplicate) {
+                showToast('Another team member already uses this email or username.', 'error');
+                return;
+            }
+
+            if (!isFirebaseConnected || !firestoreDb) {
+                showToast('Firebase is not connected. Please sync first.', 'error');
+                return;
+            }
+
+            const existing = users.find(u => u.id === editingId);
+            const subId = editingId || ('sub-' + Date.now());
+            const userPayload = {
+                id: subId,
+                name,
+                email,
+                password,
+                role: 'subadmin',
+                active,
+                permissions,
+                createdAt: existing ? existing.createdAt : Date.now(),
+                updatedAt: Date.now()
+            };
+
+            try {
+                await setDoc(doc(firestoreDb, 'admin_users', subId), userPayload);
+            } catch (err) {
+                showToast(`Firebase Error: ${err.message}`, 'error');
+                return;
+            }
+
+            if (editingId) {
+                const idx = users.findIndex(u => u.id === editingId);
+                if (idx !== -1) users[idx] = userPayload;
+                recordAuditLog('Updated Support Staff', `Admin ${currentUser.name} updated Sub-Admin "${name}"`);
+                showToast(`Updated account for ${name}`, 'success');
+            } else {
+                users.push(userPayload);
+                recordAuditLog('Added Support Staff', `Admin ${currentUser.name} created Sub-Admin "${name}"`);
+                showToast(`Support account created for ${name}`, 'success');
+            }
+
+            closeModal('subadmin-modal');
+            renderTeamList();
+        };
+
+        window.toggleSubAdminActive = async function(userId) {
+            if (!isAdmin()) return;
+            const u = users.find(item => item.id === userId);
+            if (!u || u.role === 'admin') return;
+
+            const nextActive = u.active === false ? true : false;
+            if (!isFirebaseConnected || !firestoreDb) {
+                showToast('Firebase is not connected.', 'error');
+                return;
+            }
+
+            try {
+                await updateDoc(doc(firestoreDb, 'admin_users', userId), {
+                    active: nextActive,
+                    updatedAt: Date.now()
+                });
+            } catch (err) {
+                showToast(`Firebase Error: ${err.message}`, 'error');
+                return;
+            }
+
+            u.active = nextActive;
+            renderTeamList();
+            recordAuditLog(
+                nextActive ? 'Activated Sub-Admin' : 'Suspended Sub-Admin',
+                `Admin ${currentUser.name} ${nextActive ? 'activated' : 'suspended'} "${u.name}"`
+            );
+            showToast(`${u.name} is now ${nextActive ? 'Active' : 'Suspended'}`, nextActive ? 'success' : 'warning');
+        };
+
+        let confirmDeleteSubId = null;
+        window.deleteSubAdmin = async function(userId) {
+            if (!isAdmin()) return;
+            const u = users.find(item => item.id === userId);
+            if (!u || u.role === 'admin') return;
+
+            if (confirmDeleteSubId === userId) {
+                confirmDeleteSubId = null;
+                if (!isFirebaseConnected || !firestoreDb) {
+                    showToast('Firebase is not connected.', 'error');
+                    return;
+                }
+                try {
+                    await deleteDoc(doc(firestoreDb, 'admin_users', userId));
+                } catch (err) {
+                    showToast(`Firebase Error: ${err.message}`, 'error');
+                    return;
+                }
+                users = users.filter(item => item.id !== userId);
+                renderTeamList();
+                recordAuditLog('Deleted Sub-Admin', `Admin ${currentUser.name} deleted Sub-Admin "${u.name}"`);
+                showToast(`Removed ${u.name} from team`, 'warning');
+            } else {
+                confirmDeleteSubId = userId;
+                showToast('Click Delete again within 4 seconds to confirm removal', 'warning');
+                setTimeout(() => { if (confirmDeleteSubId === userId) confirmDeleteSubId = null; }, 4000);
+            }
+        };
+
+        function renderTeamList() {
+            const container = document.getElementById('team-list-grid');
+            if (!container) return;
+
+            container.innerHTML = users.map(u => {
+                const isMaster = u.role === 'admin';
+                const isActive = u.active !== false;
+                const p = u.permissions || {};
+                const badges = [];
+                if (p.toggleStatus) badges.push('Pause/Activate');
+                if (p.addProject) badges.push('Add Clients');
+                if (p.editProject) badges.push('Edit & Notices');
+                if (p.viewSdk) badges.push('Setup Script');
+
+                return `
+                <div class="glass-card rounded-3xl p-6 space-y-4 ${!isActive ? 'border-rose-500/40 opacity-85' : ''}">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h4 class="text-base font-extrabold dark:text-white text-slate-900">${escapeHTML(u.name)}</h4>
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${isMaster ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30' : 'bg-cyan-500/15 text-cyan-400 border border-cyan-500/30'}">
+                                    ${isMaster ? 'Manager (Admin)' : 'Support (Sub-Admin)'}
+                                </span>
+                                ${!isMaster ? `
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${isActive ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' : 'bg-rose-500/15 text-rose-400 border border-rose-500/30'}">
+                                    ${isActive ? 'Active' : 'Suspended'}
+                                </span>` : ''}
+                            </div>
+                            <p class="text-xs font-mono text-slate-400 mt-1">${escapeHTML(u.email)}</p>
+                        </div>
+
+                        ${!isMaster ? `
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="openSubAdminModal('${escapeHTML(u.id)}')" class="px-3 py-1.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-400 border border-indigo-500/30 text-xs font-bold transition flex items-center gap-1">
+                                <i data-lucide="pencil" class="w-3 h-3"></i>
+                                <span>Edit</span>
+                            </button>
+                            <button onclick="toggleSubAdminActive('${escapeHTML(u.id)}')" class="px-3 py-1.5 rounded-xl ${isActive ? 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 border-amber-500/30' : 'bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border-emerald-500/30'} border text-xs font-bold transition">
+                                ${isActive ? 'Suspend' : 'Activate'}
+                            </button>
+                            <button onclick="deleteSubAdmin('${escapeHTML(u.id)}')" class="px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/25 text-xs font-bold transition">
+                                Delete
+                            </button>
+                        </div>` : ''}
+                    </div>
+
+                    <div class="flex flex-wrap gap-1.5 pt-2 border-t dark:border-slate-800/80 border-slate-200">
+                        ${isMaster
+                            ? `<span class="text-xs text-amber-400/90 font-semibold">Full workspace, accounting & team control</span>`
+                            : (badges.length
+                                ? badges.map(b => `<span class="px-2.5 py-1 rounded-lg dark:bg-obsidian-950 bg-slate-100 text-[11px] font-semibold dark:text-slate-300 text-slate-700 border dark:border-slate-800 border-slate-200">${b}</span>`).join('')
+                                : `<span class="text-xs text-slate-500">View-only permissions</span>`)}
+                    </div>
+                </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        // =====================================================================
+        // AUDIT LOGS
+        // =====================================================================
+        async function recordAuditLog(action, details) {
+            const logId = 'log-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+            const entry = {
+                id: logId,
+                action,
+                details,
+                actor: currentUser ? currentUser.name : 'System',
+                timestamp: Date.now()
+            };
+            auditLogs.unshift(entry);
+            auditLogs = auditLogs.slice(0, 150);
+            renderAuditLogs();
+
+            if (isFirebaseConnected && firestoreDb) {
+                try {
+                    await setDoc(doc(firestoreDb, 'audit_logs', logId), entry);
+                } catch (_) {}
+            }
+        }
+
+        function renderAuditLogs() {
+            const countBadge = document.getElementById('sidebar-logs-count');
+            if (countBadge) countBadge.textContent = auditLogs.length;
+
+            const container = document.getElementById('audit-logs-container');
+            if (!container) return;
+
+            if (auditLogs.length === 0) {
+                container.innerHTML = `<div class="p-10 text-center text-xs text-slate-400">No activity recorded yet.</div>`;
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="divide-y dark:divide-slate-800/80 divide-slate-200">
+                    ${auditLogs.map(log => {
+                        const dateStr = new Date(log.timestamp || Date.now()).toLocaleString('en-US', {
+                            month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+                        });
+                        return `
+                        <div class="px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-indigo-500/5 transition">
+                            <div>
+                                <p class="text-xs font-extrabold dark:text-white text-slate-900">${escapeHTML(log.action)}</p>
+                                <p class="text-xs text-slate-400 mt-0.5">${escapeHTML(log.details)}</p>
+                            </div>
+                            <span class="text-[11px] font-mono text-slate-500 shrink-0">${escapeHTML(dateStr)}</span>
+                        </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        window.clearAuditLogs = async function() {
+            if (!isAdmin()) return;
+            const toDelete = [...auditLogs];
+            auditLogs = [];
+            renderAuditLogs();
+            if (isFirebaseConnected && firestoreDb) {
+                for (const item of toDelete) {
+                    if (item.id) {
+                        try { await deleteDoc(doc(firestoreDb, 'audit_logs', item.id)); } catch (_) {}
+                    }
+                }
+            }
+            showToast('Activity history cleared', 'success');
+        };
+
+        // =====================================================================
+        // PREVIEW & SDK SCRIPT GENERATOR
+        // =====================================================================
+        let activeSdkDocId = null;
+        let activeSdkTab = 'html';
+
+        window.openPreviewModal = function(docId) {
+            const p = projects.find(item => item.docId === docId);
+            if (!p) return;
+            document.getElementById('preview-domain-bar').textContent = `https://${p.url.replace(/^https?:\/\//, '')}`;
+            document.getElementById('preview-reason-badge').textContent = p.reason || 'Scheduled Maintenance';
+            document.getElementById('preview-project-heading').textContent = p.name;
+            document.getElementById('preview-message-body').textContent = p.message || 'This website is temporarily paused.';
+            const waWrap = document.getElementById('preview-whatsapp-wrap');
+            if (waWrap) waWrap.classList.toggle('hidden', !p.whatsapp);
+            openModal('preview-modal');
+            lucide.createIcons();
+        };
+
+        window.openSdkModal = function(docId) {
+            if (!hasPermission('viewSdk')) return;
+            const p = projects.find(item => item.docId === docId);
+            if (!p) return;
+            activeSdkDocId = docId;
+            document.getElementById('sdk-project-subtitle').textContent = `${p.name} (${p.docId})`;
+            switchSdkTab('html');
+            openModal('sdk-modal');
+        };
+
+        window.switchSdkTab = function(tab) {
+            activeSdkTab = tab;
+            const htmlBtn = document.getElementById('sdk-tab-html');
+            const reactBtn = document.getElementById('sdk-tab-react');
+            htmlBtn.className = tab === 'html'
+                ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition'
+                : 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+            reactBtn.className = tab === 'react'
+                ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition'
+                : 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+
+            const p = projects.find(item => item.docId === activeSdkDocId);
+            if (!p) return;
+            const cfg = JSON.stringify(fbConfig, null, 2);
+
+            if (tab === 'html') {
+                document.getElementById('sdk-code-output').textContent = `<!-- Y Creations Live Remote Control (${p.name}) -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+  import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+  const app = initializeApp(${cfg});
+  const db = getFirestore(app);
+
+  onSnapshot(doc(db, "managed_projects", "${p.docId}"), (snap) => {
+    if (!snap.exists()) return;
+    const data = snap.data();
+
+    // 1. Top Notice Bar
+    let bar = document.getElementById("yc-live-banner");
+    if (data.bannerEnabled && data.bannerText) {
+      if (!bar) {
+        bar = document.createElement("div");
+        bar.id = "yc-live-banner";
+        bar.style.cssText = "position:sticky;top:0;z-index:99998;padding:10px 16px;text-align:center;font-family:sans-serif;font-size:13px;font-weight:700;color:#fff;";
+        document.body.prepend(bar);
+      }
+      const colors = { info: "#4f46e5", warning: "#d97706", urgent: "#e11d48" };
+      bar.style.background = colors[data.bannerStyle] || colors.info;
+      bar.textContent = data.bannerText;
+    } else if (bar) {
+      bar.remove();
+    }
+
+    // 2. Kill-Switch Pause Overlay
+    let overlay = document.getElementById("yc-pause-overlay");
+    if (data.active === false) {
+      if (!overlay) {
+        overlay = document.createElement("div");
+        overlay.id = "yc-pause-overlay";
+        overlay.style.cssText = "position:fixed;inset:0;z-index:99999;background:#070a12;color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:sans-serif;";
+        document.body.appendChild(overlay);
+      }
+      const waBtn = data.whatsapp
+        ? \`<a href="https://wa.me/\${data.whatsapp.replace(/[^0-9]/g,'')}" target="_blank" style="display:inline-block;margin-top:20px;padding:12px 24px;border-radius:12px;background:#059669;color:#fff;text-decoration:none;font-weight:700;font-size:13px;">Contact Support on WhatsApp</a>\`
+        : "";
+      overlay.innerHTML = \`<div style="max-width:440px;background:#0d121f;border:1px solid rgba(244,63,94,0.35);border-radius:24px;padding:32px;">
+        <span style="display:inline-block;padding:4px 12px;border-radius:999px;background:rgba(244,63,94,0.15);color:#fda4af;font-size:12px;font-weight:700;margin-bottom:14px;">\${data.reason || "Temporarily Paused"}</span>
+        <h2 style="margin:0 0 10px;font-size:22px;font-weight:800;">\${data.name || "${p.name}"}</h2>
+        <p style="margin:0;color:#94a3b8;font-size:14px;line-height:1.6;">\${data.message || "This website is temporarily unavailable."}</p>
+        \${waBtn}
+      </div>\`;
+      document.body.style.overflow = "hidden";
+    } else if (overlay) {
+      overlay.remove();
+      document.body.style.overflow = "";
+    }
+  });
+<\/script>`;
+            } else {
+                document.getElementById('sdk-code-output').textContent = `// YCreationsGuard.jsx (${p.name})
+import { useEffect, useState } from "react";
+import { initializeApp, getApps } from "firebase/app";
+import { getFirestore, doc, onSnapshot } from "firebase/firestore";
+
+const firebaseConfig = ${cfg};
+const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+export function YCreationsGuard({ children }) {
+  const [state, setState] = useState(null);
+
+  useEffect(() => {
+    return onSnapshot(doc(db, "managed_projects", "${p.docId}"), (snap) => {
+      if (snap.exists()) setState(snap.data());
+    });
+  }, []);
+
+  if (state && state.active === false) {
+    return (
+      <div style={{ position: "fixed", inset: 0, zIndex: 99999, background: "#070a12", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", padding: 24, textAlign: "center", fontFamily: "sans-serif" }}>
+        <div style={{ maxWidth: 440, background: "#0d121f", border: "1px solid rgba(244,63,94,0.35)", borderRadius: 24, padding: 32 }}>
+          <span style={{ display: "inline-block", padding: "4px 12px", borderRadius: 999, background: "rgba(244,63,94,0.15)", color: "#fda4af", fontSize: 12, fontWeight: 700, marginBottom: 14 }}>
+            {state.reason || "Temporarily Paused"}
+          </span>
+          <h2 style={{ margin: "0 0 10px", fontSize: 22, fontWeight: 800 }}>{state.name}</h2>
+          <p style={{ margin: 0, color: "#94a3b8", fontSize: 14, lineHeight: 1.6 }}>{state.message}</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      {state?.bannerEnabled && state?.bannerText && (
+        <div style={{ padding: "10px 16px", textAlign: "center", background: state.bannerStyle === "urgent" ? "#e11d48" : state.bannerStyle === "warning" ? "#d97706" : "#4f46e5", color: "#fff", fontSize: 13, fontWeight: 700 }}>
+          {state.bannerText}
+        </div>
+      )}
+      {children}
+    </>
+  );
+}`;
+            }
+        };
+
+        window.copySdkCode = function() {
+            const text = document.getElementById('sdk-code-output').textContent;
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                const lbl = document.getElementById('sdk-copy-label');
+                if (lbl) lbl.textContent = 'Copied ✓';
+                showToast('Setup script copied to clipboard!', 'success');
+                setTimeout(() => { if (lbl) lbl.textContent = 'Copy Script'; }, 2200);
+            } catch (_) {
+                showToast('Failed to copy script.', 'error');
+            }
+            document.body.removeChild(ta);
+        };
+
+        window.exportBackupJSON = function() {
+            const payload = {
+                exportedAt: new Date().toISOString(),
+                projects,
+                users: users.map(u => ({ ...u, password: '***' })),
+                auditLogs
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `y-creations-backup-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('JSON backup downloaded', 'success');
         };
 
         // =====================================================================
@@ -2311,7 +2866,6 @@ service cloud.firestore {
                     getDocs(collection(firestoreDb, 'admin_users')),
                     getDocs(collection(firestoreDb, 'audit_logs'))
                 ]);
-
                 const initialProjects = [];
                 projSnap.forEach(d => {
                     const data = d.data();
@@ -2326,6 +2880,7 @@ service cloud.firestore {
                         subCurrency: data.subCurrency || 'EGP',
                         subDueDate: data.subDueDate || '',
                         isPaid: Boolean(data.isPaid),
+                        paidAt: data.paidAt || null,
                         autoKillOnExpire: Boolean(data.autoKillOnExpire),
                         whatsapp: data.whatsapp || '',
                         active: data.active !== false,
@@ -2335,6 +2890,7 @@ service cloud.firestore {
                         bannerStyle: data.bannerStyle || 'info',
                         bannerText: data.bannerText || '',
                         updatedBy: data.updatedBy || 'Cloud',
+                        updatedAt: data.updatedAt || 0,
                         createdAt: data.createdAt || 0
                     });
                 });
@@ -2366,6 +2922,7 @@ service cloud.firestore {
                             subCurrency: data.subCurrency || 'EGP',
                             subDueDate: data.subDueDate || '',
                             isPaid: Boolean(data.isPaid),
+                            paidAt: data.paidAt || null,
                             autoKillOnExpire: Boolean(data.autoKillOnExpire),
                             whatsapp: data.whatsapp || '',
                             active: data.active !== false,
@@ -2375,6 +2932,7 @@ service cloud.firestore {
                             bannerStyle: data.bannerStyle || 'info',
                             bannerText: data.bannerText || '',
                             updatedBy: data.updatedBy || 'Cloud',
+                            updatedAt: data.updatedAt || 0,
                             createdAt: data.createdAt || 0
                         });
                     });
@@ -2384,29 +2942,40 @@ service cloud.firestore {
                     lastSyncError = '';
                     updateFirebaseUIState();
                     renderProjects();
+                    if (isAdmin() && currentView === 'accounting') {
+                        renderAccountingView();
+                    }
                     if (currentView === 'project-details' && selectedProjectDocId) {
                         renderProjectDetails();
                     }
-                }, (err) => {
-                    isFirebaseConnected = false;
-                    lastSyncError = err.message || 'Permission denied';
-                    updateFirebaseUIState();
-                    if (!silent) showToast(`Firestore Sync Error: ${lastSyncError}`, 'error');
                 });
 
                 unsubUsers = onSnapshot(collection(firestoreDb, 'admin_users'), (snap) => {
-                    const remoteUsers = [];
-                    snap.forEach(d => remoteUsers.push(d.data()));
-                    users = remoteUsers;
-                    if (currentUser) checkAuthState();
+                    const list = [];
+                    snap.forEach(d => list.push(d.data()));
+                    users = list;
+
+                    if (currentUser) {
+                        const fresh = users.find(u => u.id === currentUser.id);
+                        if (fresh) {
+                            if (fresh.active === false) {
+                                handleLogout();
+                                return;
+                            }
+                            currentUser = fresh;
+                            applyRolePermissionsUI();
+                        }
+                    } else {
+                        renderAuthGate();
+                    }
                     if (isAdmin() && currentView === 'team') renderTeamList();
                 });
 
                 unsubLogs = onSnapshot(collection(firestoreDb, 'audit_logs'), (snap) => {
-                    const remoteLogs = [];
-                    snap.forEach(d => remoteLogs.push(d.data()));
-                    remoteLogs.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-                    auditLogs = remoteLogs.slice(0, 150);
+                    const list = [];
+                    snap.forEach(d => list.push(d.data()));
+                    list.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+                    auditLogs = list.slice(0, 150);
                     if (currentView === 'logs') renderAuditLogs();
                     const countBadge = document.getElementById('sidebar-logs-count');
                     if (countBadge) countBadge.textContent = auditLogs.length;
@@ -2415,574 +2984,90 @@ service cloud.firestore {
                 isFirebaseConnected = true;
                 lastSyncError = '';
                 updateFirebaseUIState();
+                await runAutoKillSubscriptionCheck();
+
                 if (!silent) {
-                    showToast(`Synced ${projects.length} projects & ${users.length} accounts from Firebase!`, 'success');
+                    showToast(`Connected to Firebase (${config.projectId})`, 'success');
                 }
             } catch (err) {
                 isFirebaseConnected = false;
-                lastSyncError = err.message || 'Connection blocked by Firestore Rules';
+                lastSyncError = err.message || 'Missing or insufficient permissions.';
                 updateFirebaseUIState();
-                if (!silent) showToast(`Firebase Sync Blocked: ${lastSyncError}. Check Firestore Rules!`, 'error');
+                if (!silent) {
+                    showToast(`Firebase Sync Blocked: ${lastSyncError}`, 'error');
+                }
             }
         }
 
+        window.forceFirebaseSync = async function() {
+            const icon = document.getElementById('sync-now-btn');
+            if (icon) icon.classList.add('animate-spin');
+            await connectFirebase(fbConfig, false);
+            if (currentUser) {
+                renderAllViews();
+            } else {
+                renderAuthGate();
+            }
+            if (icon) setTimeout(() => icon.classList.remove('animate-spin'), 500);
+        };
+
         window.disconnectFirebase = async function() {
-            if (!isAdmin()) return;
             if (unsubProjects) unsubProjects();
             if (unsubUsers) unsubUsers();
             if (unsubLogs) unsubLogs();
-            if (firebaseApp) await deleteApp(firebaseApp);
-
+            if (firebaseApp) { try { await deleteApp(firebaseApp); } catch (_) {} }
             firebaseApp = null;
             firestoreDb = null;
-            firebaseAuth = null;
-            fbConfig = null;
             isFirebaseConnected = false;
-            localStorage.removeItem(KEYS.FB_CONFIG);
-
-            loadLocalConfigAndSession();
             updateFirebaseUIState();
-            renderProjects();
-            showToast('Disconnected from cloud; switched to local storage', 'warning');
+            showToast('Disconnected from Firebase', 'warning');
         };
 
         function updateFirebaseUIState() {
             const pill = document.getElementById('connection-status-pill');
-            const viewBadge = document.getElementById('fb-view-badge');
-            const disconnectBtn = document.getElementById('fb-disconnect-btn');
-            const textarea = document.getElementById('firebase-config-textarea');
+            const fbBadge = document.getElementById('fb-view-badge');
+            const authAlert = document.getElementById('auth-firebase-alert');
+            const authAlertText = document.getElementById('auth-firebase-alert-text');
+            const cfgTextarea = document.getElementById('firebase-config-textarea');
 
-            if (fbConfig && textarea && !textarea.value) {
-                textarea.value = JSON.stringify(fbConfig, null, 2);
+            if (cfgTextarea && !cfgTextarea.value.trim()) {
+                cfgTextarea.value = JSON.stringify(fbConfig, null, 2);
             }
 
             if (isFirebaseConnected) {
-                pill.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/25 hover:bg-emerald-500/20 transition';
-                pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span><span class="hidden md:inline">Cloud Synced</span><span class="md:hidden">Live</span>`;
-                if (viewBadge) {
-                    viewBadge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
-                    viewBadge.textContent = 'Connected';
+                if (pill) {
+                    pill.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/25';
+                    pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span><span>Cloud Synced</span>`;
                 }
-                if (disconnectBtn) disconnectBtn.classList.remove('hidden');
+                if (fbBadge) {
+                    fbBadge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+                    fbBadge.textContent = 'Connected';
+                }
+                if (authAlert) authAlert.classList.add('hidden');
             } else {
-                pill.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/25 hover:bg-amber-500/20 transition';
-                pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span><span class="hidden md:inline">Offline Mode</span><span class="md:hidden">Local</span>`;
-                if (viewBadge) {
-                    viewBadge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30';
-                    viewBadge.textContent = 'Disconnected';
+                if (pill) {
+                    pill.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/25';
+                    pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-400"></span><span>Sync Error</span>`;
                 }
-                if (disconnectBtn) disconnectBtn.classList.add('hidden');
-            }
-        }
-
-        window.setProjectFilter = function(filter) {
-            currentFilter = filter;
-            ['all', 'active', 'paused', 'paid', 'unpaid', 'due'].forEach(f => {
-                const btn = document.getElementById(`filter-btn-${f}`);
-                if (btn) {
-                    btn.className = f === filter
-                        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition'
-                        : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-indigo-400 transition';
+                if (fbBadge) {
+                    fbBadge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-rose-500/15 text-rose-400 border border-rose-500/30';
+                    fbBadge.textContent = 'Disconnected';
                 }
-            });
-            renderProjects();
-        };
-
-        async function recordAuditLog(action, details) {
-            const entry = {
-                id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-                action,
-                details,
-                actor: currentUser ? currentUser.name : 'System',
-                role: currentUser ? (currentUser.role === 'admin' ? 'Admin' : 'Sub-Admin') : 'System',
-                timestamp: Date.now()
-            };
-            auditLogs.unshift(entry);
-            if (auditLogs.length > 150) auditLogs = auditLogs.slice(0, 150);
-            if (currentView === 'logs') renderAuditLogs();
-            const countBadge = document.getElementById('sidebar-logs-count');
-            if (countBadge) countBadge.textContent = auditLogs.length;
-
-            if (isFirebaseConnected && firestoreDb) {
-                try {
-                    await setDoc(doc(firestoreDb, 'audit_logs', entry.id), entry);
-                } catch (_) {}
-            }
-        }
-
-        window.exportBackupJSON = function() {
-            const backup = {
-                exportedAt: new Date().toISOString(),
-                projects,
-                users,
-                auditLogs
-            };
-            const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `y-creations-backup-${new Date().toISOString().slice(0, 10)}.json`;
-            a.click();
-            URL.revokeObjectURL(url);
-            showToast('Backup JSON exported', 'success');
-        };
-
-        window.openSubAdminModal = function(userId = null) {
-            if (!isAdmin()) return;
-            const titleEl = document.getElementById('subadmin-modal-title');
-            const submitBtn = document.getElementById('subadmin-submit-btn');
-
-            if (userId) {
-                const target = users.find(u => u.id === userId && u.role !== 'admin');
-                if (!target) return;
-                titleEl.textContent = 'Edit Sub-Admin & Permissions';
-                submitBtn.textContent = 'Save Changes';
-                document.getElementById('edit-subadmin-id').value = target.id;
-                document.getElementById('sub-name').value = target.name || '';
-                document.getElementById('sub-email').value = target.email || '';
-                document.getElementById('sub-password').value = target.password || '';
-                document.getElementById('sub-active').checked = target.active !== false;
-                const perms = target.permissions || {};
-                document.getElementById('perm-toggle').checked = Boolean(perms.toggleStatus);
-                document.getElementById('perm-add').checked = Boolean(perms.addProject);
-                document.getElementById('perm-edit').checked = Boolean(perms.editProject);
-                document.getElementById('perm-sdk').checked = Boolean(perms.viewSdk);
-            } else {
-                titleEl.textContent = 'Add Support Team Member';
-                submitBtn.textContent = 'Create Support Account';
-                document.getElementById('edit-subadmin-id').value = '';
-                document.getElementById('sub-name').value = '';
-                document.getElementById('sub-email').value = '';
-                document.getElementById('sub-password').value = '';
-                document.getElementById('sub-active').checked = true;
-                document.getElementById('perm-toggle').checked = true;
-                document.getElementById('perm-add').checked = true;
-                document.getElementById('perm-edit').checked = true;
-                document.getElementById('perm-sdk').checked = false;
-            }
-            openModal('subadmin-modal');
-        };
-
-        window.handleSaveSubAdmin = async function(e) {
-            e.preventDefault();
-            if (!isAdmin()) return;
-
-            const editingId = document.getElementById('edit-subadmin-id').value;
-            const name = document.getElementById('sub-name').value.trim();
-            const email = document.getElementById('sub-email').value.trim().toLowerCase();
-            const password = document.getElementById('sub-password').value;
-            const active = document.getElementById('sub-active').checked;
-            const permissions = {
-                toggleStatus: document.getElementById('perm-toggle').checked,
-                addProject: document.getElementById('perm-add').checked,
-                editProject: document.getElementById('perm-edit').checked,
-                viewSdk: document.getElementById('perm-sdk').checked
-            };
-
-            const duplicate = users.find(u => u.email.toLowerCase() === email && u.id !== editingId);
-            if (duplicate) {
-                showToast('Another team member already uses this email/username.', 'error');
-                return;
-            }
-
-            if (editingId) {
-                const target = users.find(u => u.id === editingId && u.role !== 'admin');
-                if (!target) return;
-                const updatedSub = {
-                    ...target,
-                    name,
-                    email,
-                    password,
-                    active,
-                    permissions,
-                    updatedAt: Date.now()
-                };
-
-                if (isFirebaseConnected && firestoreDb) {
-                    try {
-                        await setDoc(doc(firestoreDb, 'admin_users', editingId), updatedSub);
-                    } catch (err) {
-                        showToast(`Firebase Error: ${err.message}`, 'error');
-                        return;
+                if (authAlert && lastSyncError) {
+                    authAlert.classList.remove('hidden');
+                    if (authAlertText) {
+                        authAlertText.textContent = `Error: ${lastSyncError}. Open Firebase Console → Firestore Database → Rules, paste the rules, and click Publish.`;
                     }
-                } else {
-                    showToast('Not connected to Firebase! Please sync first.', 'error');
-                    return;
                 }
-
-                const idx = users.findIndex(u => u.id === editingId);
-                if (idx !== -1) users[idx] = updatedSub;
-
-                recordAuditLog('Updated Sub-Admin', `Admin ${currentUser.name} updated "${name}" (${active ? 'Active' : 'Suspended'})`);
-                closeModal('subadmin-modal');
-                renderTeamList();
-                showToast(`Updated Sub-Admin "${name}"`, 'success');
-            } else {
-                const newSub = {
-                    id: 'sub_' + Date.now(),
-                    name,
-                    email,
-                    password,
-                    role: 'sub_admin',
-                    active,
-                    permissions,
-                    createdAt: Date.now()
-                };
-
-                if (isFirebaseConnected && firestoreDb) {
-                    try {
-                        await setDoc(doc(firestoreDb, 'admin_users', newSub.id), newSub);
-                    } catch (err) {
-                        showToast(`Firebase Error: ${err.message}`, 'error');
-                        return;
-                    }
-                } else {
-                    showToast('Not connected to Firebase! Please sync first.', 'error');
-                    return;
-                }
-
-                users.push(newSub);
-                recordAuditLog('Added Support Member', `Admin ${currentUser.name} added "${name}" (${email})`);
-                closeModal('subadmin-modal');
-                renderTeamList();
-                showToast(`Support account created for "${name}"`, 'success');
             }
-        };
-
-        function renderTeamList() {
-            const container = document.getElementById('team-list-grid');
-            if (!container) return;
-
-            container.innerHTML = users.map(u => {
-                const isRoot = u.role === 'admin';
-                const perms = u.permissions || {};
-                const permChips = isRoot
-                    ? `<span class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-400 border border-amber-500/25">Full Manager Access</span>`
-                    : `
-                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-lg ${perms.toggleStatus ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/25' : 'bg-slate-800/70 text-slate-500 line-through'}">Pause/Activate</span>
-                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-lg ${perms.addProject ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/25' : 'bg-slate-800/70 text-slate-500 line-through'}">Add Clients</span>
-                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-lg ${perms.editProject ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/25' : 'bg-slate-800/70 text-slate-500 line-through'}">Edit & Notices</span>
-                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-lg ${perms.viewSdk ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/25' : 'bg-slate-800/70 text-slate-500 line-through'}">Setup Code</span>
-                    `;
-
-                return `
-                <div class="glass-card rounded-3xl p-5 flex flex-col justify-between gap-4">
-                    <div class="flex items-start justify-between gap-3">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <div class="w-11 h-11 rounded-2xl ${isRoot ? 'bg-amber-500/15 border-amber-500/30 text-amber-400' : 'bg-cyan-500/15 border-cyan-500/30 text-cyan-400'} border flex items-center justify-center font-extrabold text-sm shrink-0">
-                                ${escapeHTML(u.name.slice(0, 2).toUpperCase())}
-                            </div>
-                            <div class="min-w-0">
-                                <div class="flex items-center gap-2">
-                                    <h4 class="text-sm font-extrabold dark:text-white text-slate-900 truncate">${escapeHTML(u.name)}</h4>
-                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isRoot ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30' : 'bg-cyan-500/15 text-cyan-400 border border-cyan-500/30'}">
-                                        ${isRoot ? 'Admin' : 'Sub-Admin'}
-                                    </span>
-                                </div>
-                                <p class="text-xs text-slate-400 font-mono truncate mt-0.5">${escapeHTML(u.email)}</p>
-                            </div>
-                        </div>
-
-                        <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${u.active !== false ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}">
-                            ${u.active !== false ? 'Active' : 'Suspended'}
-                        </span>
-                    </div>
-
-                    <div class="flex flex-wrap gap-1.5">${permChips}</div>
-
-                    ${!isRoot ? `
-                    <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t dark:border-slate-800 border-slate-200">
-                        <div class="flex items-center gap-1.5">
-                            <button onclick="openSubAdminModal('${escapeHTML(u.id)}')" class="px-3 py-1.5 rounded-xl bg-indigo-600/15 hover:bg-indigo-600/25 text-indigo-400 border border-indigo-500/30 text-xs font-bold transition flex items-center gap-1.5">
-                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                                <span>Edit</span>
-                            </button>
-                            <button onclick="toggleSubAdminStatus('${escapeHTML(u.id)}')" class="px-3 py-1.5 rounded-xl text-xs font-bold ${u.active !== false ? 'bg-amber-500/15 text-amber-400 hover:bg-amber-500/25' : 'bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25'} transition">
-                                ${u.active !== false ? 'Suspend' : 'Activate'}
-                            </button>
-                        </div>
-                        <button onclick="deleteSubAdmin('${escapeHTML(u.id)}')" class="px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-bold transition flex items-center gap-1">
-                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                            <span>Delete</span>
-                        </button>
-                    </div>` : ''}
-                </div>
-                `;
-            }).join('');
-            lucide.createIcons();
         }
 
-        window.toggleSubAdminStatus = async function(userId) {
-            if (!isAdmin()) return;
-            const target = users.find(u => u.id === userId && u.role !== 'admin');
-            if (!target) return;
-            const nextActive = target.active === false ? true : false;
-            if (isFirebaseConnected && firestoreDb) {
-                try {
-                    await updateDoc(doc(firestoreDb, 'admin_users', userId), { active: nextActive });
-                } catch (err) {
-                    showToast(`Firebase Error: ${err.message}`, 'error');
-                    return;
-                }
-            } else {
-                showToast('Not connected to Firebase! Please sync first.', 'error');
-                return;
-            }
-            target.active = nextActive;
-            recordAuditLog('Updated Staff Status', `${target.active ? 'Activated' : 'Suspended'} account for "${target.name}"`);
-            renderTeamList();
-            showToast(`${target.name}'s account ${target.active ? 'activated' : 'suspended'}`, 'success');
-        };
-
-        let confirmDeleteSubId = null;
-        window.deleteSubAdmin = async function(userId) {
-            if (!isAdmin()) return;
-            const target = users.find(u => u.id === userId && u.role !== 'admin');
-            if (!target) return;
-
-            if (confirmDeleteSubId !== userId) {
-                confirmDeleteSubId = userId;
-                showToast(`Click Delete again within 4 seconds to permanently remove "${target.name}"`, 'warning');
-                setTimeout(() => { if (confirmDeleteSubId === userId) confirmDeleteSubId = null; }, 4000);
-                return;
-            }
-
-            confirmDeleteSubId = null;
-            if (isFirebaseConnected && firestoreDb) {
-                try {
-                    await deleteDoc(doc(firestoreDb, 'admin_users', userId));
-                } catch (err) {
-                    showToast(`Firebase Error: ${err.message}`, 'error');
-                    return;
-                }
-            } else {
-                showToast('Not connected to Firebase! Please sync first.', 'error');
-                return;
-            }
-            users = users.filter(u => u.id !== userId);
-            recordAuditLog('Removed Support Member', `Admin removed support member "${target.name}"`);
-            renderTeamList();
-            showToast(`Removed support account "${target.name}"`, 'warning');
-        };
-
-        function renderAuditLogs() {
-            const container = document.getElementById('audit-logs-container');
-            const countBadge = document.getElementById('sidebar-logs-count');
-            if (countBadge) countBadge.textContent = auditLogs.length;
-            if (!container) return;
-
-            if (auditLogs.length === 0) {
-                container.innerHTML = `
-                    <div class="p-12 text-center text-slate-400 text-xs sm:text-sm">
-                        No activity recorded yet.
-                    </div>
-                `;
-                return;
-            }
-
-            container.innerHTML = `
-                <div class="divide-y dark:divide-slate-800/80 divide-slate-200">
-                    ${auditLogs.map(log => {
-                        const dateStr = new Date(log.timestamp).toLocaleString('en-US', {
-                            year: 'numeric', month: 'short', day: 'numeric',
-                            hour: '2-digit', minute: '2-digit'
-                        });
-                        return `
-                        <div class="p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-indigo-500/5 transition">
-                            <div class="space-y-1">
-                                <div class="flex items-center gap-2">
-                                    <span class="text-xs font-bold text-indigo-400">${escapeHTML(log.action)}</span>
-                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${log.role === 'Admin' ? 'bg-amber-500/15 text-amber-400' : 'bg-cyan-500/15 text-cyan-400'}">
-                                        ${escapeHTML(log.actor)} • ${escapeHTML(log.role)}
-                                    </span>
-                                </div>
-                                <p class="text-xs dark:text-slate-300 text-slate-600">${escapeHTML(log.details)}</p>
-                            </div>
-                            <span class="text-[11px] font-mono text-slate-500 shrink-0">${escapeHTML(dateStr)}</span>
-                        </div>
-                        `;
-                    }).join('')}
-                </div>
-            `;
-        }
-
-        window.clearAuditLogs = async function() {
-            if (!isAdmin()) return;
-            const toDelete = [...auditLogs];
-            auditLogs = [];
-            saveLocalLogs();
-            renderAuditLogs();
-            if (isFirebaseConnected && firestoreDb) {
-                for (const item of toDelete) {
-                    try { await deleteDoc(doc(firestoreDb, 'audit_logs', item.id)); } catch (_) {}
-                }
-            }
-            showToast('Activity history cleared', 'warning');
-        };
-
         // =====================================================================
-        // LIVE PREVIEW & WEBSITE CONNECTION SCRIPT
-        // =====================================================================
-        window.openPreviewModal = function(docId) {
-            const p = projects.find(item => item.docId === docId);
-            if (!p) return;
-            document.getElementById('preview-domain-bar').textContent = `https://${p.url.replace(/^https?:\/\//, '')}`;
-            document.getElementById('preview-reason-badge').textContent = p.reason || 'Scheduled Maintenance';
-            document.getElementById('preview-project-heading').textContent = p.name;
-            document.getElementById('preview-message-body').textContent = p.message || 'This website is temporarily paused for maintenance.';
-            document.getElementById('preview-whatsapp-wrap').classList.toggle('hidden', !p.whatsapp);
-            openModal('preview-modal');
-        };
-
-        window.openSdkModal = function(docId) {
-            if (!hasPermission('viewSdk')) {
-                showToast('You do not have permission to view setup scripts.', 'error');
-                return;
-            }
-            const p = projects.find(item => item.docId === docId);
-            if (!p) return;
-            activeSdkProject = p;
-            activeSdkFramework = 'html';
-            document.getElementById('sdk-project-subtitle').textContent = `managed_projects / ${p.docId}`;
-            switchSdkTab('html');
-            openModal('sdk-modal');
-        };
-
-        window.switchSdkTab = function(fw) {
-            activeSdkFramework = fw;
-            document.getElementById('sdk-tab-html').className = fw === 'html'
-                ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition'
-                : 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
-            document.getElementById('sdk-tab-react').className = fw === 'react'
-                ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition'
-                : 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
-
-            if (!activeSdkProject) return;
-            const cfgStr = fbConfig
-                ? JSON.stringify(fbConfig, null, 2)
-                : JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2);
-
-            const docId = activeSdkProject.docId;
-            const siteName = activeSdkProject.name;
-
-            if (fw === 'html') {
-                document.getElementById('sdk-code-output').textContent = `<!-- Y Creations Website Control & Notice Script -->
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-  import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-
-  const firebaseConfig = ${cfgStr};
-  const app = initializeApp(firebaseConfig, "yc-client-guard");
-  const db = getFirestore(app);
-
-  onSnapshot(doc(db, "managed_projects", "${docId}"), (snap) => {
-    if (!snap.exists()) return;
-    const data = snap.data();
-
-    // 1. Top Notice Bar
-    const existingBanner = document.getElementById("yc-live-banner");
-    if (data.active !== false && data.bannerEnabled && data.bannerText) {
-      const colors = { info: "#4f46e5", warning: "#d97706", urgent: "#e11d48" };
-      const bg = colors[data.bannerStyle] || "#4f46e5";
-      const bar = existingBanner || document.createElement("div");
-      bar.id = "yc-live-banner";
-      bar.style.cssText = \`position:sticky;top:0;z-index:99998;background:\${bg};color:#fff;text-align:center;padding:10px 16px;font-family:sans-serif;font-size:14px;font-weight:bold;\`;
-      bar.textContent = data.bannerText;
-      if (!existingBanner) document.body.prepend(bar);
-    } else if (existingBanner) {
-      existingBanner.remove();
-    }
-
-    // 2. Instant Pause Overlay
-    if (data.active === false) {
-      const waBtn = data.whatsapp
-        ? \`<a href="https://wa.me/\${data.whatsapp.replace(/[^0-9]/g,'')}" target="_blank" style="display:inline-block;margin-top:18px;padding:10px 22px;background:#10b981;color:#fff;border-radius:12px;text-decoration:none;font-weight:bold;font-size:13px;">Contact Support on WhatsApp</a>\`
-        : "";
-      document.body.innerHTML = \`
-        <div style="min-height:100vh;background:#070a12;color:#f8fafc;display:flex;align-items:center;justify-content:center;padding:24px;font-family:sans-serif;text-align:center;">
-          <div style="max-width:460px;background:#0d121f;border:1px solid rgba(244,63,94,0.35);border-radius:24px;padding:36px 28px;box-shadow:0 25px 50px -12px rgba(0,0,0,0.7);">
-            <span style="display:inline-block;padding:4px 14px;border-radius:999px;background:rgba(244,63,94,0.15);color:#fda4af;font-size:12px;font-weight:bold;margin-bottom:14px;">\${data.reason || "Scheduled Maintenance"}</span>
-            <h1 style="font-size:22px;margin:0 0 12px;">\${data.name || "${siteName}"}</h1>
-            <p style="color:#94a3b8;font-size:14px;line-height:1.7;margin:0;">\${data.message || "This website is temporarily paused."}</p>
-            \${waBtn}
-            <div style="margin-top:24px;padding-top:14px;border-top:1px solid #1e293b;font-size:11px;color:#64748b;">Powered by Y Creations</div>
-          </div>
-        </div>\`;
-    }
-  });
-<\/script>`;
-            } else {
-                document.getElementById('sdk-code-output').textContent = `// Y Creations Website Guard (React / Next.js)
-import { useEffect, useState } from "react";
-import { initializeApp, getApps } from "firebase/app";
-import { getFirestore, doc, onSnapshot } from "firebase/firestore";
-
-const firebaseConfig = ${cfgStr};
-const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
-const db = getFirestore(app);
-
-export function YCreationsGuard({ children }) {
-  const [state, setState] = useState({ active: true });
-
-  useEffect(() => {
-    return onSnapshot(doc(db, "managed_projects", "${docId}"), (snap) => {
-      if (snap.exists()) setState(snap.data());
-    });
-  }, []);
-
-  if (state.active === false) {
-    return (
-      <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center p-6 text-center">
-        <div className="max-w-md bg-slate-900 border border-rose-500/30 rounded-3xl p-8">
-          <span className="inline-block px-3 py-1 rounded-full bg-rose-500/15 text-rose-300 text-xs font-bold mb-3">
-            {state.reason || "Scheduled Maintenance"}
-          </span>
-          <h1 className="text-2xl font-extrabold mb-3">{state.name || "${siteName}"}</h1>
-          <p className="text-slate-400 text-sm leading-relaxed">{state.message}</p>
-          <p className="mt-6 pt-4 border-t border-slate-800 text-xs text-slate-500">Powered by Y Creations</p>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <>
-      {state.bannerEnabled && state.bannerText && (
-        <div className="bg-indigo-600 text-white text-center py-2.5 px-4 text-sm font-bold">
-          {state.bannerText}
-        </div>
-      )}
-      {children}
-    </>
-  );
-}`;
-            }
-        };
-
-        window.copySdkCode = function() {
-            const code = document.getElementById('sdk-code-output').textContent;
-            const ta = document.createElement('textarea');
-            ta.value = code;
-            ta.style.position = 'fixed';
-            ta.style.left = '-9999px';
-            document.body.appendChild(ta);
-            ta.select();
-            try {
-                document.execCommand('copy');
-                document.getElementById('sdk-copy-label').textContent = 'Copied ✓';
-                showToast('Setup script copied to clipboard', 'success');
-                setTimeout(() => { document.getElementById('sdk-copy-label').textContent = 'Copy Script'; }, 2500);
-            } catch (_) {
-                showToast('Unable to auto-copy.', 'error');
-            }
-            document.body.removeChild(ta);
-        };
-
-        // =====================================================================
-        // MODAL & UTILITY HELPERS
+        // MODAL, TOAST & SECURITY UTILITIES
         // =====================================================================
         window.openModal = function(id) {
             const el = document.getElementById(id);
+            if (!el) return;
             el.classList.remove('hidden');
             el.classList.add('flex');
             lucide.createIcons();
@@ -2990,35 +3075,32 @@ export function YCreationsGuard({ children }) {
 
         window.closeModal = function(id) {
             const el = document.getElementById(id);
+            if (!el) return;
             el.classList.add('hidden');
             el.classList.remove('flex');
         };
 
-        window.addEventListener('click', (e) => {
-            ['project-modal', 'banner-modal', 'subadmin-modal', 'preview-modal', 'sdk-modal'].forEach(id => {
-                const modal = document.getElementById(id);
-                if (e.target === modal) closeModal(id);
-            });
-        });
-
         function showToast(message, type = 'success') {
             const container = document.getElementById('toast-container');
+            if (!container) return;
             const toast = document.createElement('div');
             const styles = {
-                success: 'border-emerald-500/40 text-emerald-400',
-                warning: 'border-amber-500/40 text-amber-400',
-                error: 'border-rose-500/40 text-rose-400'
+                success: 'bg-obsidian-900 border-emerald-500/40 text-emerald-300',
+                warning: 'bg-obsidian-900 border-amber-500/40 text-amber-300',
+                error: 'bg-obsidian-900 border-rose-500/40 text-rose-300'
             };
-            const icons = { success: 'check-circle-2', warning: 'alert-triangle', error: 'x-circle' };
-
-            toast.className = `pointer-events-auto glass-panel flex items-center gap-3 px-4 py-3 rounded-2xl border shadow-2xl text-xs font-bold transition-all duration-300 translate-y-2 opacity-0 ${styles[type] || styles.success}`;
-            toast.innerHTML = `<i data-lucide="${icons[type] || icons.success}" class="w-4 h-4 shrink-0"></i><span>${escapeHTML(message)}</span>`;
+            const icons = {
+                success: 'check-circle-2',
+                warning: 'alert-triangle',
+                error: 'x-circle'
+            };
+            toast.className = `pointer-events-auto rounded-2xl border p-3.5 shadow-2xl flex items-center gap-2.5 text-xs font-bold backdrop-blur-xl transition-all duration-300 ${styles[type] || styles.success}`;
+            toast.innerHTML = `<i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0"></i><span>${escapeHTML(message)}</span>`;
             container.appendChild(toast);
             lucide.createIcons();
-
-            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
             setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-y-2');
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
                 setTimeout(() => toast.remove(), 300);
             }, 3400);
         }
@@ -3032,6 +3114,34 @@ export function YCreationsGuard({ children }) {
                 .replace(/"/g, '&quot;')
                 .replace(/'/g, '&#039;');
         }
+
+        // =====================================================================
+        // BOOTSTRAP APPLICATION ON LOAD
+        // =====================================================================
+        window.addEventListener('DOMContentLoaded', async () => {
+            initTheme();
+            const savedLayout = localStorage.getItem(KEYS.LAYOUT);
+            if (savedLayout === 'table' || savedLayout === 'grid') {
+                layoutMode = savedLayout;
+            }
+
+            await connectFirebase(fbConfig, true);
+
+            try {
+                const rawSession = localStorage.getItem(KEYS.SESSION);
+                if (rawSession) {
+                    const parsed = JSON.parse(rawSession);
+                    const found = users.find(u => u.id === parsed.id && u.active !== false);
+                    if (found) {
+                        currentUser = found;
+                        enterWorkspace();
+                        return;
+                    }
+                }
+            } catch (_) {}
+
+            renderAuthGate();
+        });
     </script>
 </body>
 </html>
