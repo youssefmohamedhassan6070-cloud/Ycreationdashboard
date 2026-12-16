@@ -1,4 +1,4 @@
-<!DOCTYDOCTYPEPE html>
+<!DOCTYPE html>
 <html lang="en" dir="ltr" class="dark">
 <head>
     <meta charset="UTF-8">
@@ -348,10 +348,12 @@
                                 <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
                                 <input type="text" id="project-search-input" oninput="renderProjects()" placeholder="Search project, client, or phone..." class="w-full dark:bg-obsidian-900 bg-white border dark:border-slate-800 border-slate-200 rounded-xl pl-10 pr-4 py-2 text-xs dark:text-white text-slate-900 outline-none focus:border-indigo-500">
                             </div>
-                            <div class="flex items-center gap-1 dark:bg-obsidian-900 bg-slate-100 p-1 rounded-xl border dark:border-slate-800 border-slate-200">
+                            <div class="flex flex-wrap items-center gap-1 dark:bg-obsidian-900 bg-slate-100 p-1 rounded-xl border dark:border-slate-800 border-slate-200">
                                 <button onclick="setProjectFilter('all')" id="filter-btn-all" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition">All</button>
                                 <button onclick="setProjectFilter('active')" id="filter-btn-active" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-emerald-400 transition">Live</button>
                                 <button onclick="setProjectFilter('paused')" id="filter-btn-paused" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-rose-400 transition">Paused</button>
+                                <button onclick="setProjectFilter('paid')" id="filter-btn-paid" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-emerald-400 transition">Paid</button>
+                                <button onclick="setProjectFilter('unpaid')" id="filter-btn-unpaid" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-amber-400 transition">Unpaid</button>
                                 <button onclick="setProjectFilter('due')" id="filter-btn-due" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-amber-400 transition">Due Soon</button>
                             </div>
                         </div>
@@ -386,6 +388,7 @@
                                 <tr class="border-b dark:border-slate-800 border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-400">
                                     <th class="py-3.5 px-5">Website</th>
                                     <th class="py-3.5 px-4">Client & Support</th>
+                                    <th class="py-3.5 px-4">Payment</th>
                                     <th class="py-3.5 px-4">Subscription</th>
                                     <th class="py-3.5 px-4">Status</th>
                                     <th class="py-3.5 px-5 text-right">Actions</th>
@@ -589,6 +592,14 @@ service cloud.firestore {
                         <input type="date" id="proj-sub-due" class="w-full dark:bg-obsidian-950 bg-slate-50 border dark:border-slate-700 border-slate-300 rounded-xl px-3 py-2.5 text-xs dark:text-white text-slate-900 outline-none">
                     </div>
                 </div>
+
+                <label class="flex items-center justify-between p-3.5 rounded-2xl dark:bg-obsidian-950 bg-slate-100 border dark:border-slate-800 border-slate-200 cursor-pointer">
+                    <div>
+                        <span class="block text-xs font-bold dark:text-white text-slate-900">Client Payment Received (Paid)</span>
+                        <span class="block text-[11px] text-slate-400">Check this box if the client has paid their current subscription fee</span>
+                    </div>
+                    <input type="checkbox" id="proj-is-paid" class="w-4 h-4 accent-emerald-600 rounded">
+                </label>
 
                 <label class="flex items-center justify-between p-3.5 rounded-2xl dark:bg-obsidian-950 bg-slate-100 border dark:border-slate-800 border-slate-200 cursor-pointer">
                     <div>
@@ -1470,6 +1481,8 @@ service cloud.firestore {
                     currentFilter === 'all' ||
                     (currentFilter === 'active' && p.active) ||
                     (currentFilter === 'paused' && !p.active) ||
+                    (currentFilter === 'paid' && Boolean(p.isPaid)) ||
+                    (currentFilter === 'unpaid' && !p.isPaid) ||
                     (currentFilter === 'due' && dLeft !== null && dLeft <= 5);
                 const matchQuery =
                     !q ||
@@ -1534,6 +1547,14 @@ service cloud.firestore {
                                 </a>
                             </div>` : `<span class="text-[11px] text-slate-500">No phone added</span>`}
                         </td>
+                        <td class="py-4 px-4">
+                            <button type="button"
+                                ${canEdit ? `onclick="toggleProjectPayment('${escapeHTML(p.docId)}')"` : 'disabled'}
+                                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${p.isPaid ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/25' : 'bg-amber-500/15 text-amber-400 border-amber-500/30 hover:bg-amber-500/25'} ${canEdit ? 'cursor-pointer' : 'opacity-60'}">
+                                <i data-lucide="${p.isPaid ? 'check-circle-2' : 'clock'}" class="w-3 h-3"></i>
+                                <span>${p.isPaid ? 'Paid' : 'Unpaid'}</span>
+                            </button>
+                        </td>
                         <td class="py-4 px-4 text-xs text-slate-400">${escapeHTML(dueLabel)}</td>
                         <td class="py-4 px-4">
                             <div class="flex items-center gap-2.5">
@@ -1585,7 +1606,12 @@ service cloud.firestore {
                             <div class="w-12 h-12 rounded-2xl ${p.active ? 'bg-gradient-to-br from-indigo-500/20 to-violet-500/20 border-indigo-500/30 text-indigo-300' : 'bg-rose-500/15 border-rose-500/30 text-rose-400'} border flex items-center justify-center font-extrabold text-base tracking-wide group-hover:scale-105 transition">
                                 ${escapeHTML(initials)}
                             </div>
-                            ${statusDot}
+                            <div class="flex items-center gap-1.5">
+                                <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold border ${p.isPaid ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/25' : 'bg-amber-500/10 text-amber-400 border-amber-500/25'}">
+                                    ${p.isPaid ? 'Paid' : 'Unpaid'}
+                                </span>
+                                ${statusDot}
+                            </div>
                         </div>
 
                         <!-- Bottom Row: Project Name + Domain + Arrow -->
@@ -1745,10 +1771,10 @@ service cloud.firestore {
 
                     <!-- Subscription & Billing Card -->
                     <div class="glass-card rounded-3xl p-6 space-y-5">
-                        <div class="flex items-center justify-between">
+                        <div class="flex items-center justify-between gap-2">
                             <h3 class="text-sm font-extrabold dark:text-white text-slate-900 flex items-center gap-2">
                                 <i data-lucide="credit-card" class="w-4 h-4 text-amber-400"></i>
-                                <span>Subscription & Renewal</span>
+                                <span>Subscription & Payment</span>
                             </h3>
                             <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${p.autoKillOnExpire ? 'bg-rose-500/15 text-rose-400 border border-rose-500/30' : 'bg-slate-800 text-slate-400'}">
                                 ${p.autoKillOnExpire ? 'Auto-Pause Enabled' : 'Manual Control'}
@@ -1756,16 +1782,35 @@ service cloud.firestore {
                         </div>
 
                         <div class="space-y-3">
-                            <div class="dark:bg-obsidian-950/80 bg-slate-100 rounded-2xl p-4 border dark:border-slate-800/80 border-slate-200">
-                                <p class="text-[11px] text-slate-400 font-semibold">Subscription Fee</p>
-                                <p class="text-base font-mono font-extrabold dark:text-white text-slate-900 mt-0.5">
-                                    ${p.subPrice ? `${escapeHTML(p.subPrice)} ${escapeHTML(p.subCurrency || 'EGP')}` : 'Not configured'}
-                                </p>
+                            <!-- Clear Payment Status Button (Paid / Unpaid) -->
+                            <div class="dark:bg-obsidian-950/80 bg-slate-100 rounded-2xl p-4 border ${p.isPaid ? 'border-emerald-500/35' : 'border-amber-500/35'} flex items-center justify-between gap-3">
+                                <div>
+                                    <p class="text-[11px] text-slate-400 font-semibold">Payment Status</p>
+                                    <p class="text-sm font-extrabold mt-0.5 flex items-center gap-1.5 ${p.isPaid ? 'text-emerald-400' : 'text-amber-400'}">
+                                        <i data-lucide="${p.isPaid ? 'badge-check' : 'alert-circle'}" class="w-4 h-4"></i>
+                                        <span>${p.isPaid ? 'Paid' : 'Unpaid (Pending Payment)'}</span>
+                                    </p>
+                                </div>
+                                <button type="button"
+                                    ${canEdit ? `onclick="toggleProjectPayment('${escapeHTML(p.docId)}')"` : 'disabled'}
+                                    class="px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-md ${p.isPaid ? 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 border border-amber-500/30' : 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-emerald-600/20'} ${canEdit ? 'cursor-pointer' : 'opacity-50 cursor-not-allowed'}">
+                                    <i data-lucide="${p.isPaid ? 'rotate-ccw' : 'check-circle-2'}" class="w-3.5 h-3.5"></i>
+                                    <span>${p.isPaid ? 'Mark as Unpaid' : 'Mark as Paid'}</span>
+                                </button>
                             </div>
 
-                            <div class="dark:bg-obsidian-950/80 bg-slate-100 rounded-2xl p-4 border dark:border-slate-800/80 border-slate-200">
-                                <p class="text-[11px] text-slate-400 font-semibold">Renewal Due Date</p>
-                                <p class="text-xs sm:text-sm mt-1">${billingStatusHtml}</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div class="dark:bg-obsidian-950/80 bg-slate-100 rounded-2xl p-4 border dark:border-slate-800/80 border-slate-200">
+                                    <p class="text-[11px] text-slate-400 font-semibold">Subscription Fee</p>
+                                    <p class="text-base font-mono font-extrabold dark:text-white text-slate-900 mt-0.5">
+                                        ${p.subPrice ? `${escapeHTML(p.subPrice)} ${escapeHTML(p.subCurrency || 'EGP')}` : 'Not configured'}
+                                    </p>
+                                </div>
+
+                                <div class="dark:bg-obsidian-950/80 bg-slate-100 rounded-2xl p-4 border dark:border-slate-800/80 border-slate-200">
+                                    <p class="text-[11px] text-slate-400 font-semibold">Renewal Due Date</p>
+                                    <p class="text-xs sm:text-sm mt-1">${billingStatusHtml}</p>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -1845,6 +1890,7 @@ service cloud.firestore {
                 document.getElementById('proj-sub-price').value = p.subPrice || '';
                 document.getElementById('proj-sub-currency').value = p.subCurrency || 'EGP';
                 document.getElementById('proj-sub-due').value = p.subDueDate || '';
+                document.getElementById('proj-is-paid').checked = Boolean(p.isPaid);
                 document.getElementById('proj-auto-kill').checked = Boolean(p.autoKillOnExpire);
                 document.getElementById('proj-reason-preset').value = p.reason || 'Scheduled Maintenance';
                 document.getElementById('proj-whatsapp').value = p.whatsapp || '';
@@ -1862,6 +1908,7 @@ service cloud.firestore {
                 document.getElementById('proj-sub-price').value = '';
                 document.getElementById('proj-sub-currency').value = 'EGP';
                 document.getElementById('proj-sub-due').value = '';
+                document.getElementById('proj-is-paid').checked = false;
                 document.getElementById('proj-auto-kill').checked = false;
                 document.getElementById('proj-reason-preset').value = 'Scheduled Maintenance';
                 document.getElementById('proj-whatsapp').value = '';
@@ -1902,6 +1949,7 @@ service cloud.firestore {
             const subPrice = document.getElementById('proj-sub-price').value.trim();
             const subCurrency = document.getElementById('proj-sub-currency').value;
             const subDueDate = document.getElementById('proj-sub-due').value;
+            const isPaid = document.getElementById('proj-is-paid').checked;
             const autoKillOnExpire = document.getElementById('proj-auto-kill').checked;
             const reason = document.getElementById('proj-reason-preset').value;
             const whatsapp = document.getElementById('proj-whatsapp').value.trim();
@@ -1921,6 +1969,7 @@ service cloud.firestore {
                 subPrice,
                 subCurrency,
                 subDueDate,
+                isPaid,
                 autoKillOnExpire,
                 whatsapp,
                 active: existing ? existing.active : true,
@@ -1987,6 +2036,42 @@ service cloud.firestore {
                 `${actor} ${nextState ? 'activated' : 'paused'} "${project.name}"`
             );
             showToast(`${project.name}: ${nextState ? 'Website is now Live' : 'Website Paused'}`, nextState ? 'success' : 'warning');
+        };
+
+        window.toggleProjectPayment = async function(docId) {
+            if (!hasPermission('editProject')) {
+                showToast('You do not have permission to update payment status.', 'error');
+                return;
+            }
+            const project = projects.find(p => p.docId === docId);
+            if (!project) return;
+
+            const nextPaid = !project.isPaid;
+            const actor = `${currentUser.name} (${currentUser.role === 'admin' ? 'Admin' : 'Support'})`;
+
+            if (isFirebaseConnected && firestoreDb) {
+                try {
+                    await updateDoc(doc(firestoreDb, 'managed_projects', docId), {
+                        isPaid: nextPaid,
+                        updatedBy: actor,
+                        updatedAt: Date.now()
+                    });
+                } catch (err) {
+                    showToast(`Firebase Sync Failed: ${err.message}`, 'error');
+                    return;
+                }
+            } else {
+                showToast('Not connected to Firebase! Please sync first.', 'error');
+                return;
+            }
+
+            project.isPaid = nextPaid;
+            renderAllViews();
+            recordAuditLog(
+                nextPaid ? 'Marked Client as Paid' : 'Marked Client as Unpaid',
+                `${actor} marked "${project.name}" as ${nextPaid ? 'Paid' : 'Unpaid'}`
+            );
+            showToast(`${project.name}: Marked as ${nextPaid ? 'Paid' : 'Unpaid'}`, nextPaid ? 'success' : 'warning');
         };
 
         let bulkConfirmState = null;
@@ -2240,6 +2325,7 @@ service cloud.firestore {
                         subPrice: data.subPrice || '',
                         subCurrency: data.subCurrency || 'EGP',
                         subDueDate: data.subDueDate || '',
+                        isPaid: Boolean(data.isPaid),
                         autoKillOnExpire: Boolean(data.autoKillOnExpire),
                         whatsapp: data.whatsapp || '',
                         active: data.active !== false,
@@ -2279,6 +2365,7 @@ service cloud.firestore {
                             subPrice: data.subPrice || '',
                             subCurrency: data.subCurrency || 'EGP',
                             subDueDate: data.subDueDate || '',
+                            isPaid: Boolean(data.isPaid),
                             autoKillOnExpire: Boolean(data.autoKillOnExpire),
                             whatsapp: data.whatsapp || '',
                             active: data.active !== false,
@@ -2390,7 +2477,7 @@ service cloud.firestore {
 
         window.setProjectFilter = function(filter) {
             currentFilter = filter;
-            ['all', 'active', 'paused', 'due'].forEach(f => {
+            ['all', 'active', 'paused', 'paid', 'unpaid', 'due'].forEach(f => {
                 const btn = document.getElementById(`filter-btn-${f}`);
                 if (btn) {
                     btn.className = f === filter
